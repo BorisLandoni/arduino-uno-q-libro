@@ -1,0 +1,3 @@
+# Nessuna dipendenza esterna.
+# sqlite3, os e datetime fanno parte della libreria standard di Python.
+# arduino.app_utils e' fornito da Arduino App Lab e non va elencato qui.

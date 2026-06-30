@@ -1,0 +1,6 @@
+name: "Hub domotico — Home Assistant via MQTT Discovery"
+description: "L'MCU legge il BME280 (I2C) e gestisce relè (D8) e PIR (D2); Linux pubblica i dati su Mosquitto e auto-registra sensori, switch e binary_sensor in Home Assistant via MQTT Discovery, con controllo bidirezionale del relè."
+icon: "🏠"
+version: "1.0.0"
+ports:
+bricks:

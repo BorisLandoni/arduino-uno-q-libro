@@ -1,0 +1,7 @@
+name: "Allarme PIR con web UI — Arduino UNO Q"
+description: "Sistema di allarme PIR completo: interrupt su D2, log SQLite, notifiche MQTT/email e dashboard Flask (porta 5002) con modalità armato/disarmato e stato PIR in tempo reale."
+icon: "🚨"
+version: "1.0.0"
+ports:
+  - 5002
+bricks:

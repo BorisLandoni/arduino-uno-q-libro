@@ -1,0 +1,6 @@
+name: "Controllo accessi RFID (base)"
+description: "Legge l'UID via MFRC522 (SPI), lo verifica su SQLite e comanda rele + OLED. Bridge bidirezionale MCU/Linux, senza dashboard web."
+icon: "🔵"
+version: "1.0.0"
+ports:
+bricks:

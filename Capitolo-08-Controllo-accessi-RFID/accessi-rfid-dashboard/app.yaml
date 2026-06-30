@@ -1,0 +1,7 @@
+name: "Controllo accessi RFID (dashboard web)"
+description: "Controllo accessi RFID MFRC522 (SPI) con verifica su SQLite, rele + OLED e dashboard web Flask per gestire utenti e log."
+icon: "🔵"
+version: "1.0.0"
+ports:
+  - 5003
+bricks:

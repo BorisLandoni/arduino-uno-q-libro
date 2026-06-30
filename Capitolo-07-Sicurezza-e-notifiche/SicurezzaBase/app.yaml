@@ -1,0 +1,6 @@
+name: "Allarme PIR base — Arduino UNO Q"
+description: "Sensore PIR su D2 (interrupt): l'MCU notifica Linux via Bridge motion_detected; Python logga su SQLite, pubblica su MQTT (mosquitto) e invia email SMTP."
+icon: "🚨"
+version: "1.0.0"
+ports:
+bricks:

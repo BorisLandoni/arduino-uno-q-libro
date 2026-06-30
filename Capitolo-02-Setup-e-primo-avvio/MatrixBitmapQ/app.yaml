@@ -1,0 +1,6 @@
+name: "LED Matrix — bitmap personalizzata (Q)"
+description: "Disegna una 'Q' stilizzata sulla LED Matrix 8x13 (104 LED blu) con un array byte e renderBitmap. Python minimale."
+icon: "🅀"
+version: "1.0.0"
+ports:
+bricks:

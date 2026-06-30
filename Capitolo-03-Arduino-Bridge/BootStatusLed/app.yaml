@@ -1,0 +1,6 @@
+name: "Boot Status LED — indicatore di avvio Bridge"
+description: "Pattern consigliato: il LED_BUILTIN segnala lo stato di Bridge.begin() durante il boot di Linux (~30s)."
+icon: "💡"
+version: "1.0.0"
+ports:
+bricks:

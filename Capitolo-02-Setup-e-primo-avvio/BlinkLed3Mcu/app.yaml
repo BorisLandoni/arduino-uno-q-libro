@@ -1,0 +1,6 @@
+name: "Blink LED3 MCU — Hello World"
+description: "Il classico Blink sul LED rosso di LED3, controllato dall'MCU STM32U585 (active-low). Python minimale con App.run()."
+icon: "🔴"
+version: "1.0.0"
+ports:
+bricks:

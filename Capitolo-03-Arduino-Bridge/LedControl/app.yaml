@@ -1,0 +1,6 @@
+name: "LED Control — Linux comanda l'MCU"
+description: "Python decide i colori e chiama set_led() sull'MCU per pilotare il LED RGB 3 (active-low). Pattern Linux -> MCU."
+icon: "🟢"
+version: "1.0.0"
+ports:
+bricks:

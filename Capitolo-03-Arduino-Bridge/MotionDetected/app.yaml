@@ -1,0 +1,6 @@
+name: "Motion Detected — notifica asincrona PIR"
+description: "L'MCU rileva il movimento (PIR su D2) e invia una notifica asincrona one-way a Python con Bridge.notify(motion_detected)."
+icon: "🚶"
+version: "1.0.0"
+ports:
+bricks:

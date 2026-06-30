@@ -1,0 +1,1 @@
+# Nessuna dipendenza esterna: arduino.app_utils e' fornito da App Lab.

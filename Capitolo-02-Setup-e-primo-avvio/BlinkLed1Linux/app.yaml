@@ -1,0 +1,6 @@
+name: "Blink LED1 Linux — sysfs"
+description: "Linux pilota il LED rosso di LED1 (MPU Qualcomm QRB2210) via /sys/class/leds/, in un thread daemon. Sketch MCU vuoto."
+icon: "🐧"
+version: "1.0.0"
+ports:
+bricks:

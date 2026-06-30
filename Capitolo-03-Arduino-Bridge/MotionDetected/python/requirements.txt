@@ -1,0 +1,2 @@
+# Nessuna dipendenza esterna: arduino.app_utils e' fornito da App Lab.
+# 'datetime' fa parte della standard library di Python.

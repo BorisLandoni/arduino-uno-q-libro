@@ -1,0 +1,6 @@
+name: "Bridge Base — leggi_sensore"
+description: "Esempio minimo Arduino Bridge: l'MCU legge A0 e chiama leggi_sensore() su Python (MCU -> Linux)."
+icon: "🔵"
+version: "1.0.0"
+ports:
+bricks:

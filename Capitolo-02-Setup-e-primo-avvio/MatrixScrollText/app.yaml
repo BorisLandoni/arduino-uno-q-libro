@@ -1,0 +1,6 @@
+name: "LED Matrix — testo scorrevole"
+description: "Fa scorrere 'Arduino UNO Q' sulla LED Matrix 8x13 (104 LED blu) con Arduino_LED_Matrix. Python minimale."
+icon: "🔠"
+version: "1.0.0"
+ports:
+bricks:

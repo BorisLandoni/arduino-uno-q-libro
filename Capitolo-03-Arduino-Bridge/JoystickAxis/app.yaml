@@ -1,0 +1,6 @@
+name: "Joystick Axis — assi analogici via Bridge"
+description: "L'MCU legge due assi analogici (A0/A1 del joystick) e li invia a Python con Bridge.call(axis) (MCU -> Linux)."
+icon: "🕹️"
+version: "1.0.0"
+ports:
+bricks:

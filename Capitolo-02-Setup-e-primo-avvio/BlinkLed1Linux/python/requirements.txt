@@ -1,0 +1,2 @@
+# Nessuna dipendenza esterna: time e threading sono nella standard library,
+# arduino.app_utils e' fornito da App Lab.

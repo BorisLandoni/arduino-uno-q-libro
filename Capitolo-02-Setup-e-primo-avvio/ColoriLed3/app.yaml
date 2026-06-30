@@ -1,0 +1,6 @@
+name: "Colori LED3 — ciclo RGB"
+description: "Cicla rosso, verde, blu, giallo, bianco sul LED RGB LED3 (MCU STM32U585) con la logica active-low. Python minimale."
+icon: "🌈"
+version: "1.0.0"
+ports:
+bricks:

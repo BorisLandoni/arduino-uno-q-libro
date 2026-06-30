@@ -1,0 +1,6 @@
+name: "OLED + NeoPixel Demo — Linux comanda l'MCU"
+description: "Sequenza dimostrativa: Python chiama oled_mostra/neo_colore/neo_effetto sull'MCU per pilotare display OLED SSD1306 e anello NeoPixel WS2812."
+icon: "🔵"
+version: "1.0.0"
+ports:
+bricks:

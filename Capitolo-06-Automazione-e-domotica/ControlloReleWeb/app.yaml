@@ -1,0 +1,7 @@
+name: "Controllo relè via web — Arduino UNO Q"
+description: "Dashboard Flask (porta 5001) con pulsanti Accendi/Spegni che comanda un modulo relè 5 V su D8 dell'MCU tramite i servizi Bridge rele_accendi/rele_spegni."
+icon: "🔌"
+version: "1.0.0"
+ports:
+  - 5001
+bricks:

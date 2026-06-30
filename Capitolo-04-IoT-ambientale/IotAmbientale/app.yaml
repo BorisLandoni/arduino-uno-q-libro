@@ -1,0 +1,7 @@
+name: "IoT ambientale — BME280, SQLite e dashboard Flask"
+description: "L'MCU legge il BME280 via I2C (D20/D21) e invia temp/umidità/pressione via Bridge; Linux le salva in SQLite e le mostra su una dashboard Flask con grafici Chart.js (porta 5000)."
+icon: "🌡️"
+version: "1.0.0"
+ports:
+  - 5000
+bricks:

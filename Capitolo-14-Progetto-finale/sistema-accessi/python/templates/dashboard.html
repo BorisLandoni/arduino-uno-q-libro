@@ -1,0 +1,77 @@
+<!-- templates/dashboard.html -->
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8">
+  <title>Accessi &mdash; Arduino UNO Q</title>
+  <style>
+    body { background:#340085; color:#fff; font-family:sans-serif;
+           margin:0; padding:20px; }
+    h1 { text-align:center; font-size:1.3rem; margin-bottom:20px; }
+    .grid { display:grid; grid-template-columns:1fr 1fr; gap:16px; }
+    .card { background:rgba(255,255,255,.1); border-radius:10px; padding:14px; }
+    .card h2 { font-size:.9rem; opacity:.7; margin:0 0 10px; }
+    .full { grid-column:1/-1; }
+    table { width:100%; border-collapse:collapse; font-size:.82rem; }
+    td, th { padding:5px 7px; border-bottom:1px solid rgba(255,255,255,.15); }
+    .ok { background:#004400; border-radius:8px; padding:1px 7px; }
+    .ko { background:#440000; border-radius:8px; padding:1px 7px; }
+    .amb { display:flex; gap:24px; justify-content:center; }
+    .val .n { font-size:1.8rem; font-weight:bold; text-align:center; }
+    .val .u { font-size:.7rem; opacity:.6; text-align:center; }
+  </style>
+</head>
+<body>
+  <h1>&#127968; Sistema Accessi &mdash; Arduino UNO Q</h1>
+  <div class="grid">
+    <div class="card">
+      <h2>Ultimo accesso</h2><div id="ultimo">&mdash;</div>
+    </div>
+    <div class="card">
+      <h2>Ambiente (BME280)</h2>
+      <div class="amb">
+        <div class="val">
+          <div class="n" id="t">&mdash;</div><div class="u">&deg;C</div>
+        </div>
+        <div class="val">
+          <div class="n" id="u">&mdash;</div><div class="u">% UR</div>
+        </div>
+        <div class="val">
+          <div class="n" id="p">&mdash;</div><div class="u">hPa</div>
+        </div>
+      </div>
+    </div>
+    <div class="card full">
+      <h2>Log accessi (ultimi 20)</h2>
+      <table>
+        <tr><th>Orario</th><th>Nome</th><th>UID</th><th>Esito</th></tr>
+        <tbody id="log"></tbody>
+      </table>
+    </div>
+  </div>
+  <script>
+    async function aggiorna() {
+      const log = await fetch('/api/log').then(r => r.json());
+      document.getElementById('log').innerHTML = log.map(r =>
+        `<tr><td>${r.ts}</td><td>${r.nome || '—'}</td>
+         <td><small>${r.uid}</small></td>
+         <td><span class='${r.esito === "OK" ? "ok" : "ko"}'>${r.esito}</span>
+         </td></tr>`).join('');
+      if (log.length) {
+        const u = log[0];
+        document.getElementById('ultimo').innerHTML =
+          `<b>${u.nome || u.uid}</b> &mdash; ${u.ts}<br>
+           <span class='${u.esito === "OK" ? "ok" : "ko"}'>${u.esito}</span>`;
+      }
+      const a = await fetch('/api/ambiente').then(r => r.json());
+      if (a.temp !== undefined) {
+        document.getElementById('t').textContent = a.temp.toFixed(1);
+        document.getElementById('u').textContent = a.umid.toFixed(0);
+        document.getElementById('p').textContent = a.press.toFixed(0);
+      }
+    }
+    aggiorna();
+    setInterval(aggiorna, 5000);
+  </script>
+</body>
+</html>

@@ -1,0 +1,6 @@
+name: "gpu_visualizer — GPU Adreno 702, OpenGL ES e OpenCL"
+description: "App solo-MPU: rendering OpenGL ES 3.1 e calcolo OpenCL 2.0 sulla GPU Adreno 702. Include triangolo Hello GPU, statistiche OpenCL sui dati BME280 (SQLite), grafico temperatura real-time e dashboard 1280x720 a tre bande. main.py lancia la dashboard."
+icon: "🔵"
+version: "1.0.0"
+ports:
+bricks:

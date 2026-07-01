@@ -1,0 +1,6 @@
+name: "Guardiano Visivo"
+description: "Sorveglianza: YOLOv5n rileva persone dalla webcam USB, Bridge notifica l'MCU che attiva il rele D8 per 3 s (non bloccante) e aggiorna l'OLED SSD1306."
+icon: "🔵"
+version: "1.0.0"
+ports:
+bricks:

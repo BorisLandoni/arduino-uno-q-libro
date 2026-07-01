@@ -1,0 +1,6 @@
+name: "Assistente vocale"
+description: "Keyword spotting locale con Edge Impulse: il microfono della webcam USB riconosce 'accendi'/'spegni'; via Bridge l'MCU attiva il rele' D8 (active-low) e aggiorna l'OLED SSD1306. Modello custom assistente_v1.eim, inferenza sui core Cortex-A53."
+icon: "🔵"
+version: "1.0.0"
+ports:
+bricks:

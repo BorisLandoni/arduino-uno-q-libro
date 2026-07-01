@@ -1,0 +1,6 @@
+name: "Object detection con YOLOv5n"
+description: "Rileva le 80 classi COCO dalla webcam USB con YOLOv5n (OpenCV DNN, target OpenCL Adreno 702) e notifica l'MCU via Bridge a ogni rilevamento."
+icon: "🔵"
+version: "1.0.0"
+ports:
+bricks:

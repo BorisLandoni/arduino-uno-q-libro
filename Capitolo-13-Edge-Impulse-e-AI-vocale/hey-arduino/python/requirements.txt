@@ -1,0 +1,4 @@
+# L'esempio "Hey Arduino" usa il Brick keyword_spotting di App Lab
+# (dichiarato in app.yaml), che fornisce il pacchetto arduino_bricks e il
+# runtime Edge Impulse. arduino.app_utils e' fornito da App Lab.
+# Nessuna dipendenza pip aggiuntiva.

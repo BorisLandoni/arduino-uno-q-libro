@@ -1,0 +1,7 @@
+name: "Hey Arduino (esempio built-in)"
+description: "Wake word detection con il Brick keyword_spotting di App Lab: il modello Edge Impulse pre-addestrato hey_arduino_v1.eim riconosce la wake word 'hey arduino' dal microfono della webcam USB e accende il LED RGB verde della scheda."
+icon: "🔵"
+version: "1.0.0"
+ports:
+bricks:
+  - keyword_spotting

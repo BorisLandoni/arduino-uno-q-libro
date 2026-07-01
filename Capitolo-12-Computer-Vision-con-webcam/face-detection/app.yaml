@@ -1,0 +1,6 @@
+name: "Face detection con Haar Cascade"
+description: "Rileva volti frontali dalla webcam USB con i classificatori Haar di OpenCV e notifica l'MCU via Bridge, che accende il LED RGB verde."
+icon: "🔵"
+version: "1.0.0"
+ports:
+bricks:

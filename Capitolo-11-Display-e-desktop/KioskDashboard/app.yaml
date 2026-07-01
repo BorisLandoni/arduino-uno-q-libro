@@ -1,0 +1,7 @@
+name: "Dashboard kiosk fullscreen — BME280 su monitor HDMI"
+description: "L'MCU legge il BME280 (I2C, D20/D21) e invia temp/umidità/pressione via Bridge; Linux le serve su una pagina Flask (porta 5000) e apre Chromium in modalità kiosk sul monitor HDMI collegato all'hub USB-C."
+icon: "🖥️"
+version: "1.0.0"
+ports:
+  - 5000
+bricks:

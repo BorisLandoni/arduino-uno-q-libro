@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8">
+  <title>Dashboard Arduino UNO Q</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      background: #340085; /* viola Qualcomm */
+      color: #fff;
+      font-family: 'Segoe UI', Arial, sans-serif;
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+    }
+    h1 {
+      font-size: 3vw;
+      margin-bottom: 6vh;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+    }
+    .cards { display: flex; gap: 4vw; }
+    .card {
+      background: rgba(255, 255, 255, 0.12);
+      border-radius: 20px;
+      padding: 4vh 4vw;
+      text-align: center;
+      min-width: 20vw;
+    }
+    .label { font-size: 1.8vw; opacity: 0.8; margin-bottom: 1vh; }
+    .valore { font-size: 6vw; font-weight: bold; }
+    .unita { font-size: 2.5vw; opacity: 0.7; }
+    footer {
+      position: fixed;
+      bottom: 20px;
+      font-size: 1.2vw;
+      opacity: 0.5;
+    }
+  </style>
+</head>
+<body>
+  <h1>Arduino UNO Q — Stazione Meteo</h1>
+  <div class="cards">
+    <div class="card">
+      <div class="label">Temperatura</div>
+      <div class="valore" id="temp">--</div>
+      <div class="unita">&deg;C</div>
+    </div>
+    <div class="card">
+      <div class="label">Umidit&agrave;</div>
+      <div class="valore" id="umid">--</div>
+      <div class="unita">%</div>
+    </div>
+    <div class="card">
+      <div class="label">Pressione</div>
+      <div class="valore" id="press">--</div>
+      <div class="unita">hPa</div>
+    </div>
+  </div>
+  <footer id="ts"></footer>
+  <script>
+    async function aggiorna() {
+      const r = await fetch('/api/dati');
+      const d = await r.json();
+      document.getElementById('temp').textContent = d.temperatura;
+      document.getElementById('umid').textContent = d.umidita;
+      document.getElementById('press').textContent = d.pressione;
+      document.getElementById('ts').textContent =
+        new Date().toLocaleTimeString('it-IT');
+    }
+    aggiorna();
+    setInterval(aggiorna, 5000);
+  </script>
+</body>
+</html>

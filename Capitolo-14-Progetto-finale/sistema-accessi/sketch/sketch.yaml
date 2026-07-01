@@ -1,0 +1,13 @@
+profiles:
+  default:
+    fqbn: arduino:zephyr:unoq
+    platforms:
+      - platform: arduino:zephyr
+    libraries:
+      - Arduino_RouterBridge
+      - Adafruit SSD1306
+      - Adafruit GFX Library
+      - Adafruit NeoPixel
+      - MFRC522
+      - Adafruit BME280 Library
+default_profile: default

@@ -1,22 +1,9 @@
-#!/usr/bin/env python3
-# grafico_temperatura.py — grafico real-time con OpenGL ES + SQLite
-#
-# Grafico a linee delle ultime 60 misurazioni di temperatura, aggiornato ogni
-# 5 secondi leggendo dal database SQLite del progetto ambientale. I valori sono
-# normalizzati in coordinate grafiche e disegnati come linea continua viola
-# (#340085) sull'Adreno 702. Se il DB non e' disponibile, genera dati simulati.
-#
-# Esecuzione (dal Terminal della scheda):
-#   DISPLAY=:0 python3 grafico_temperatura.py
-
+# grafico_temperatura.py - grafico real-time con OpenGL ES + SQLite
 import glfw
 from OpenGL.GL import *
-import numpy as np
-import sqlite3
-import time
-import os
+import numpy as np, ctypes, sqlite3, time, os
 
-DB_PATH = os.path.expanduser('~/ArduinoApps/iot_ambientale/dati.db')
+DB_PATH = os.path.expanduser('~/ArduinoApps/iotambientale/ambiente.db')
 W, H = 800, 480
 N_PUNTI = 60
 VIOLA_GL = (0.20, 0.00, 0.52, 1.0)  # #340085 normalizzato 0..1
@@ -32,7 +19,6 @@ void main() {
     gl_Position = vec4(p, 0.0, 1.0);
 }
 """
-
 FRAG_SRC = """
 #version 300 es
 precision mediump float;
@@ -41,13 +27,12 @@ out vec4 fc;
 void main() { fc = colore; }
 """
 
-
 def leggi_temp(n=N_PUNTI):
     try:
         conn = sqlite3.connect(DB_PATH)
         cur = conn.cursor()
         cur.execute(
-            "SELECT temperatura FROM misurazioni ORDER BY id DESC LIMIT ?", (n,))
+            "SELECT temp FROM misurazioni ORDER BY id DESC LIMIT ?", (n,))
         dati = [r[0] for r in reversed(cur.fetchall())]
         conn.close()
         return dati if dati else [20.0] * n
@@ -55,17 +40,14 @@ def leggi_temp(n=N_PUNTI):
         import random
         return [20.0 + random.gauss(0, 0.5) for _ in range(n)]
 
-
 def compila(src, tipo):
     s = glCreateShader(tipo)
     glShaderSource(s, src)
     glCompileShader(s)
     return s
 
-
 def main():
     glfw.init()
-    # Fix revisione: contesto OpenGL ES esplicito (gli shader sono #version 300 es).
     glfw.window_hint(glfw.CLIENT_API, glfw.OPENGL_ES_API)
     glfw.window_hint(glfw.CONTEXT_VERSION_MAJOR, 3)
     glfw.window_hint(glfw.CONTEXT_VERSION_MINOR, 0)
@@ -80,8 +62,7 @@ def main():
     glLinkProgram(prog)
     glUseProgram(prog)
 
-    # Fix revisione: le location di uniform/attribute si ricavano UNA volta
-    # dopo il link, non a ogni frame (evita ricerche ripetute nel programma).
+    # Location degli uniform e degli attributi: cercate una volta sola
     loc_scala = glGetUniformLocation(prog, "scala")
     loc_offset = glGetUniformLocation(prog, "offset")
     loc_colore = glGetUniformLocation(prog, "colore")
@@ -105,7 +86,6 @@ def main():
                            for t in temperature])
 
         vertici = np.column_stack([x_vals, y_vals]).astype(np.float32)
-
         glBindBuffer(GL_ARRAY_BUFFER, vbo)
         glBufferData(GL_ARRAY_BUFFER, vertici.nbytes,
                      vertici, GL_DYNAMIC_DRAW)
@@ -125,9 +105,7 @@ def main():
 
         glfw.swap_buffers(win)
         glfw.poll_events()
-
     glfw.terminate()
-
 
 if __name__ == "__main__":
     main()

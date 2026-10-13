@@ -8,13 +8,13 @@ dall'MCU.
 
 Lo sketch MCU è identico a quello della versione base: interrupt hardware
 sul fronte di salita di `D2`, debounce software di 5 s e notifica via
-`Bridge.call("motion_detected")`.
+`Bridge.notify("motion_detected")`.
 
 ## Architettura Bridge
 
 - **MCU** (`sketch/sketch.ino`): possiede il PIR su `D2`. Interrupt
   `RISING`, ISR minimale con flag `volatile`, notifica
-  `Bridge.call("motion_detected")` nel `loop()` con debounce 5 s. Espone
+  `Bridge.notify("motion_detected")` nel `loop()` con debounce 5 s. Espone
   `pir_stato` → `pir_leggi_stato()` (`0`/`1`).
 
 - **Linux** (`python/main.py`):

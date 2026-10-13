@@ -7,9 +7,10 @@ Python a guidare il timing, mentre l'MCU attende passivamente nel suo `loop()`.
 
 ## Come funziona
 
-- **Linux** (`python/main.py`): nella callback `App.on_start(avvia)` scorre la
-  lista `colori` e per ciascuno chiama `Bridge.call('set_led', r, g, b)` con un
-  ritardo di 1 s. `App.run()` resta in ultima riga e mantiene attivo il Bridge.
+- **Linux** (`python/main.py`): la funzione `loop()` scorre la lista `colori`
+  e per ciascuno chiama `Bridge.call('set_led', r, g, b)` con un ritardo di 1 s.
+  `App.run(user_loop=loop)` mantiene attivo il Bridge e richiama `loop()` di
+  continuo (l'API `App.on_start()` non esiste in App Lab).
 - **MCU** (`sketch/sketch.ino`): registra `set_led` con
   `Bridge.provide_safe("set_led", set_led)` e nel `loop()` esegue solo `delay()`.
 
@@ -28,7 +29,9 @@ qui e' stato corretto in `provide_safe()` (rif. cap3_code.md, regola API Bridge)
 ## Componenti e cablaggio
 
 Nessun cablaggio esterno: si usa il **LED RGB 3 integrato** sull'MCU di
-Arduino UNO Q (pin `PH10`/`PH11`/`PH12`).
+Arduino UNO Q, con le costanti `LED3_R`, `LED3_G`, `LED3_B` gia' definite dal
+core (pin PH10/PH11/PH12). Non vanno ridefinite con `#define LED3_R PH10`: il
+core non dichiara i nomi `PH10`... e la compilazione fallisce.
 
 ## Come eseguire
 

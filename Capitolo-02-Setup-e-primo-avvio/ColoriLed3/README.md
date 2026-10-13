@@ -25,8 +25,10 @@ controllato dall'MCU STM32U585, sfruttando la logica **active-low**.
 | Spento | HIGH   | HIGH   | HIGH   |
 
 I tre canali sono PWM-capable: con `analogWrite()` si ottengono sfumature
-intermedie, ricordando che la logica resta active-low (`analogWrite(LED3_R, 0)`
-= massima luminosita' rossa, `255` = LED spento).
+intermedie. In PWM la logica active-low e' gia' compensata dal core (canali
+dichiarati con polarita' invertita): `analogWrite(LED3_R, 255)` = massima
+luminosita' rossa, `0` = LED spento. Verificato sulla scheda con il core
+`arduino:zephyr` 1.0.0.
 
 ## Componenti
 

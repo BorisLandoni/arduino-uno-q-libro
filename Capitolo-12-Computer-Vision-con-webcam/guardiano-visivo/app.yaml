@@ -1,6 +1,6 @@
 name: "Guardiano Visivo"
-description: "Sorveglianza: YOLOv5n rileva persone dalla webcam USB, Bridge notifica l'MCU che attiva il rele D8 per 3 s (non bloccante) e aggiorna l'OLED SSD1306."
+description: "Sorveglianza: il Brick Video Object Detection riconosce le persone dalla webcam USB, Bridge notifica l'MCU che eccita il rele D8 per 3 s e aggiorna l'OLED (U8g2)."
 icon: "🔵"
-version: "1.0.0"
-ports:
+version: "2.0.0"
 bricks:
+  - arduino:video_object_detection

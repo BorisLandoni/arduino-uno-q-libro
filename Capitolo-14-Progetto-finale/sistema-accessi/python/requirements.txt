@@ -1,4 +1,1 @@
 flask
-paho-mqtt
-opencv-python
-numpy

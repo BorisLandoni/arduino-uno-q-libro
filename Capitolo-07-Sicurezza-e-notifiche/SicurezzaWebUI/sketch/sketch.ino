@@ -3,7 +3,7 @@
 //
 // Identico allo sketch della versione base: rileva il movimento con un
 // interrupt sul fronte di salita di D2, applica un debounce software di
-// 5 s e notifica Linux con Bridge.call("motion_detected"). Espone inoltre
+// 5 s e notifica Linux con Bridge.notify("motion_detected"). Espone inoltre
 // il servizio "pir_stato", qui usato dalla web UI Flask per mostrare in
 // tempo reale lo stato istantaneo del pin.
 //
@@ -31,6 +31,7 @@ int pir_leggi_stato() {
 
 void setup() {
   Bridge.begin();
+  Monitor.begin();
   pinMode(PIN_PIR, INPUT);
 
   // Interrupt sul fronte di salita del segnale PIR (LOW -> HIGH).
@@ -48,9 +49,9 @@ void loop() {
   if (movimentoRilevato) {
     unsigned long ora = millis();
     if ((ora - ultimaNotifica) > DEBOUNCE) {
-      Bridge.call("motion_detected");
+      Bridge.notify("motion_detected");
       ultimaNotifica = ora;
-      Serial.println("[MCU] Evento PIR inviato a Linux");
+      Monitor.println("[MCU] Evento PIR inviato a Linux");
     }
     movimentoRilevato = false;
   }

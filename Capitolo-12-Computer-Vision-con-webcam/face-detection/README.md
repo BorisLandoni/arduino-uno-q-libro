@@ -48,11 +48,13 @@ crea `/dev/video0`.
 
 ### Python (`python/requirements.txt`)
 
-- `opencv-python` - face detection e acquisizione. In alternativa, il pacchetto
-  di sistema `sudo apt install python3-opencv` (come nel capitolo): i
-  classificatori Haar si trovano allora in
-  `/usr/share/opencv4/haarcascades/`. `time` e `threading` sono nella libreria
-  standard; `arduino.app_utils` e' fornito da App Lab.
+- Nessuna dipendenza da installare: OpenCV (`opencv-python-headless`) e numpy
+  sono gia' presenti nell'immagine Python di App Lab. Non elencare
+  `opencv-python` (l'import fallirebbe per la mancanza di `libGL.so.1`) ne'
+  `opencv-python-headless` (uv rifiuta l'installazione). I classificatori Haar
+  sono inclusi nel pacchetto: il percorso si ottiene con
+  `cv2.data.haarcascades`. `time` e `threading` sono nella libreria standard;
+  `arduino.app_utils` e' fornito da App Lab.
 
 ## Servizi Bridge
 

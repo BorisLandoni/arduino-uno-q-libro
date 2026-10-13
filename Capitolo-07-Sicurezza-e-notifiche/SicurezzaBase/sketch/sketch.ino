@@ -4,7 +4,7 @@
 // Compiti dello sketch:
 //  1. configurare un interrupt sul fronte di salita del pin D2 (uscita
 //     del sensore PIR), così da reagire al movimento in pochi microsecondi;
-//  2. notificare il lato Linux con Bridge.call("motion_detected") quando
+//  2. notificare il lato Linux con Bridge.notify("motion_detected") quando
 //     un evento viene rilevato, applicando un debounce software di 5 s;
 //  3. esporre il servizio "pir_stato" che Python puo' interrogare per
 //     leggere in modo sincrono lo stato istantaneo del pin.
@@ -37,6 +37,7 @@ int pir_leggi_stato() {
 
 void setup() {
   Bridge.begin();
+  Monitor.begin();
   pinMode(PIN_PIR, INPUT);
 
   // Interrupt sul fronte di salita del segnale PIR (LOW -> HIGH).
@@ -55,9 +56,9 @@ void loop() {
     unsigned long ora = millis();
     if ((ora - ultimaNotifica) > DEBOUNCE) {
       // Notifica Linux tramite Bridge.
-      Bridge.call("motion_detected");
+      Bridge.notify("motion_detected");
       ultimaNotifica = ora;
-      Serial.println("[MCU] Evento PIR inviato a Linux");
+      Monitor.println("[MCU] Evento PIR inviato a Linux");
     }
     movimentoRilevato = false;
   }

@@ -1,6 +1,6 @@
-name: "Object detection con YOLOv5n"
-description: "Rileva le 80 classi COCO dalla webcam USB con YOLOv5n (OpenCV DNN, target OpenCL Adreno 702) e notifica l'MCU via Bridge a ogni rilevamento."
+name: "Object detection con il Brick Video Object Detection"
+description: "Il Brick Video Object Detection riconosce gli oggetti (YoloX-Nano, 80 classi COCO) nel flusso della webcam USB; Python stampa etichetta, confidenza e riquadro di ogni rilevamento."
 icon: "🔵"
-version: "1.0.0"
-ports:
+version: "2.0.0"
 bricks:
+  - arduino:video_object_detection

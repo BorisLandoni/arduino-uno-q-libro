@@ -4,5 +4,7 @@ profiles:
     platforms:
       - platform: arduino:zephyr
     libraries:
-      - Arduino_RouterBridge
+      - Adafruit BME280 Library (2.3.0)
+      - dependency: Adafruit Unified Sensor (1.1.15)
+      - dependency: Adafruit BusIO (1.17.4)
 default_profile: default

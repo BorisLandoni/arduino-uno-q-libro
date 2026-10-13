@@ -14,7 +14,8 @@ Gli sketch e gli script di questo capitolo sono app App Lab pronte da importare
 2. Imposta la risoluzione a 1280x720 (720p) e attende 1 secondo che il sensore
    si stabilizzi.
 3. Cattura un frame in formato BGR e lo salva come
-   `/home/arduino/test_webcam.jpg`.
+   `test_webcam.jpg` nella cartella dell'app (sulla scheda:
+   `~/ArduinoApps/webcam-test/test_webcam.jpg`).
 4. Stampa in console risoluzione, numero di canali e percorso del file.
 
 ## Componenti
@@ -49,12 +50,10 @@ Se `v4l2-ctl` manca, installate il pacchetto: `sudo apt install v4l-utils`.
 
 ### Python (`python/requirements.txt`)
 
-- `opencv-python` - acquisizione e I/O immagini.
-
-In alternativa, su Debian potete usare il pacchetto di sistema con
-`sudo apt install python3-opencv` (come mostrato nel capitolo): in quel caso
-`opencv-python` in `requirements.txt` e' ridondante ma innocuo. `time` e' nella
-libreria standard.
+- Nessuna dipendenza da installare: OpenCV (`opencv-python-headless`) e numpy
+  sono gia' presenti nell'immagine Python di App Lab. Non elencare
+  `opencv-python`: l'import fallirebbe per la mancanza di `libGL.so.1`.
+  `time` e' nella libreria standard.
 
 ### Sketch MCU
 
@@ -65,11 +64,11 @@ Nessuno: questa app non usa l'MCU. La cartella `sketch/` non e' inclusa.
 1. In Arduino App Lab importate questa cartella (anche via zip) come nuova App.
 2. Avviate l'App. In console compare "Frame acquisito con successo!" con la
    risoluzione effettiva.
-3. Aprite `/home/arduino/test_webcam.jpg` dal desktop Debian oppure copiatelo
+3. Aprite `~/ArduinoApps/webcam-test/test_webcam.jpg` dal desktop Debian oppure copiatelo
    sul PC con SCP:
 
 ```bash
-scp arduino@arduinoq.local:/home/arduino/test_webcam.jpg .
+scp arduino@arduinoq.local:ArduinoApps/webcam-test/test_webcam.jpg .
 ```
 
 ## Note

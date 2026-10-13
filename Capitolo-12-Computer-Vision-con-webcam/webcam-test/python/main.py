@@ -4,6 +4,7 @@ Test di acquisizione: cattura un singolo frame dalla webcam USB 1080p del
 bundle (/dev/video0) e lo salva su disco. App solo Python, senza MCU/Bridge:
 serve a collaudare la webcam UVC prima di passare alla face/object detection.
 """
+import os
 import cv2
 import time
 
@@ -19,7 +20,11 @@ time.sleep(1)
 
 ret, frame = cap.read()
 if ret:
-    percorso = "/home/arduino/test_webcam.jpg"
+    # Salviamo nella cartella dell'app (sulla scheda:
+    # ~/ArduinoApps/webcam-test/test_webcam.jpg): /home/arduino scritto
+    # dall'app resterebbe chiuso dentro il container
+    percorso = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "test_webcam.jpg")
+    percorso = os.path.normpath(percorso)
     cv2.imwrite(percorso, frame)
     print("Frame acquisito con successo!")
     print(f"Risoluzione: {frame.shape[1]}x{frame.shape[0]} px")

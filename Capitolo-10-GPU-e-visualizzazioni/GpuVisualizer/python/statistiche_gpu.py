@@ -1,24 +1,9 @@
-#!/usr/bin/env python3
-# statistiche_gpu.py — analisi dati sensori con OpenCL su Adreno 702
-#
-# Legge le misurazioni BME280 (temperatura, umidita', pressione) dal database
-# SQLite del progetto ambientale e calcola media, min/max e deviazione standard
-# con un kernel OpenCL eseguito sulla GPU Adreno 702. PyOpenCL seleziona
-# automaticamente il device Adreno tramite il driver Mesa/Freedreno.
-#
-# Nota didattica: il kernel gira su un solo work-item (global_size=(1,)) con un
-# loop seriale. E' una semplificazione voluta: per i dataset piccoli del
-# capitolo (decine/centinaia di campioni) e' piu' che sufficiente e mostra il
-# flusso host<->device senza complicare la logica di riduzione parallela.
-#
-# Esecuzione: python3 statistiche_gpu.py   (nessun display richiesto)
-
+# statistiche_gpu.py - analisi dati sensori con OpenCL su Adreno 702
 import pyopencl as cl
 import numpy as np
-import sqlite3
-import os
+import sqlite3, os
 
-DB_PATH = os.path.expanduser('~/ArduinoApps/iot_ambientale/dati.db')
+DB_PATH = os.path.expanduser('~/ArduinoApps/iotambientale/ambiente.db')
 
 # Kernel OpenCL: statistiche su tre serie (temp, umidita, pressione)
 KERNEL_STATISTICHE = """
@@ -42,21 +27,20 @@ __kernel void analizza(
         if (t > t_max) t_max = t;
     }
     float media = st / n;
-    risultati[0] = media;                        // media temperatura
-    risultati[1] = su / n;                        // media umidita
-    risultati[2] = sp / n;                        // media pressione
-    risultati[3] = t_min;                         // temp minima
-    risultati[4] = t_max;                         // temp massima
-    risultati[5] = sqrt(st2 / n - media * media); // deviazione standard
+    risultati[0] = media;                       // media temperatura
+    risultati[1] = su / n;                       // media umidita
+    risultati[2] = sp / n;                       // media pressione
+    risultati[3] = t_min;                        // temp minima
+    risultati[4] = t_max;                        // temp massima
+    risultati[5] = sqrt(st2/n - media*media);    // deviazione standard
 }
 """
-
 
 def leggi_dati(ore=24):
     conn = sqlite3.connect(DB_PATH)
     cur = conn.cursor()
     cur.execute("""
-        SELECT temperatura, umidita, pressione
+        SELECT temp, umidita, pressione
         FROM misurazioni
         WHERE timestamp > datetime('now', ?)
         ORDER BY timestamp
@@ -70,14 +54,13 @@ def leggi_dati(ore=24):
             np.array(u, dtype=np.float32),
             np.array(p, dtype=np.float32))
 
-
 def analizza_con_gpu():
     temperature, umidita, pressioni = leggi_dati()
     if temperature is None:
         print("Nessun dato nel database.")
         return
 
-    # Inizializza OpenCL — seleziona automaticamente l'Adreno 702
+    # Inizializza OpenCL - seleziona automaticamente l'Adreno 702
     ctx = cl.create_some_context(interactive=False)
     queue = cl.CommandQueue(ctx)
 
@@ -102,7 +85,6 @@ def analizza_con_gpu():
     print(f"Pressione media       : {risultati[2]:.1f} hPa")
     print(f"Temperatura min / max : {risultati[3]:.1f} / {risultati[4]:.1f} degC")
     print(f"Deviazione standard T : {risultati[5]:.2f} degC")
-
 
 if __name__ == "__main__":
     analizza_con_gpu()

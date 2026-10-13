@@ -3,17 +3,19 @@
 <html lang="it">
 <head>
   <meta charset="UTF-8">
-  <title>Accessi &mdash; Arduino UNO Q</title>
+  <title>Accessi - Arduino UNO Q</title>
   <style>
     body { background:#340085; color:#fff; font-family:sans-serif;
            margin:0; padding:20px; }
     h1 { text-align:center; font-size:1.3rem; margin-bottom:20px; }
     .grid { display:grid; grid-template-columns:1fr 1fr; gap:16px; }
-    .card { background:rgba(255,255,255,.1); border-radius:10px; padding:14px; }
+    .card { background:rgba(255,255,255,.1); border-radius:10px;
+            padding:14px; }
     .card h2 { font-size:.9rem; opacity:.7; margin:0 0 10px; }
     .full { grid-column:1/-1; }
     table { width:100%; border-collapse:collapse; font-size:.82rem; }
-    td, th { padding:5px 7px; border-bottom:1px solid rgba(255,255,255,.15); }
+    td, th { padding:5px 7px;
+             border-bottom:1px solid rgba(255,255,255,.15); }
     .ok { background:#004400; border-radius:8px; padding:1px 7px; }
     .ko { background:#440000; border-radius:8px; padding:1px 7px; }
     .amb { display:flex; gap:24px; justify-content:center; }
@@ -25,19 +27,19 @@
   <h1>&#127968; Sistema Accessi &mdash; Arduino UNO Q</h1>
   <div class="grid">
     <div class="card">
-      <h2>Ultimo accesso</h2><div id="ultimo">&mdash;</div>
+      <h2>Ultimo accesso</h2><div id="ultimo">-</div>
     </div>
     <div class="card">
       <h2>Ambiente (BME280)</h2>
       <div class="amb">
         <div class="val">
-          <div class="n" id="t">&mdash;</div><div class="u">&deg;C</div>
+          <div class="n" id="t">-</div><div class="u">&deg;C</div>
         </div>
         <div class="val">
-          <div class="n" id="u">&mdash;</div><div class="u">% UR</div>
+          <div class="n" id="u">-</div><div class="u">% UR</div>
         </div>
         <div class="val">
-          <div class="n" id="p">&mdash;</div><div class="u">hPa</div>
+          <div class="n" id="p">-</div><div class="u">hPa</div>
         </div>
       </div>
     </div>
@@ -53,15 +55,15 @@
     async function aggiorna() {
       const log = await fetch('/api/log').then(r => r.json());
       document.getElementById('log').innerHTML = log.map(r =>
-        `<tr><td>${r.ts}</td><td>${r.nome || '—'}</td>
+        `<tr><td>${r.ts}</td><td>${r.nome||'-'}</td>
          <td><small>${r.uid}</small></td>
-         <td><span class='${r.esito === "OK" ? "ok" : "ko"}'>${r.esito}</span>
+         <td><span class='${r.esito==="OK"?"ok":"ko"}'>${r.esito}</span>
          </td></tr>`).join('');
       if (log.length) {
         const u = log[0];
         document.getElementById('ultimo').innerHTML =
-          `<b>${u.nome || u.uid}</b> &mdash; ${u.ts}<br>
-           <span class='${u.esito === "OK" ? "ok" : "ko"}'>${u.esito}</span>`;
+          `<b>${u.nome||u.uid}</b> &mdash; ${u.ts}<br>
+           <span class='${u.esito==="OK"?"ok":"ko"}'>${u.esito}</span>`;
       }
       const a = await fetch('/api/ambiente').then(r => r.json());
       if (a.temp !== undefined) {

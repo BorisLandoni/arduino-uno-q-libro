@@ -1,1 +1,4 @@
-opencv-python
+# OpenCV (opencv-python-headless) e numpy sono gia' installati nell'immagine Python di
+# App Lab: non vanno elencati qui. Con "opencv-python" l'import fallisce (libGL.so.1
+# mancante); con "opencv-python-headless" uv rifiuta l'installazione perche' la
+# versione preinstallata (4.13.0+1ddb20b) non esiste su PyPI.

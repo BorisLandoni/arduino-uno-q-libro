@@ -2,123 +2,80 @@
 // Sketch MCU (STM32U585) — Guardiano Visivo
 // Capitolo 12 — Computer Vision con webcam
 //
-// Sistema di sorveglianza: Linux rileva le persone con YOLOv5n e notifica
-// l'MCU via Bridge. L'MCU attiva il rele' su D8 per 3 secondi (logica
-// attiva-bassa) e aggiorna il display OLED SSD1306 (I2C 0x3C) con l'oggetto
-// rilevato, la confidenza e il contatore degli eventi.
+// Il lato Linux (Brick Video Object Detection) riconosce le persone e
+// notifica l'MCU via Bridge. L'MCU eccita il rele' su D8 per 3 secondi
+// (modulo rele' attivo alto: HIGH = eccitato) e aggiorna il display OLED
+// SSD1306 (I2C 0x3C) con l'oggetto, la confidenza e il contatore.
 //
-// FIX (vedi cap12_code.md): la callback presenza_rilevata NON deve bloccarsi
-// con delay(3000). Un delay lungo dentro una funzione Bridge blocca l'RPC e
-// puo' far accodare/timeout-are le chiamate successive. Qui l'attivazione del
-// rele' e' NON BLOCCANTE: si salva t_on = millis() e lo spegnimento avviene
-// nel loop() dopo 3 s. La callback tocca l'hardware (digitalWrite/OLED/Serial),
-// quindi va registrata con Bridge.provide_safe(), che la esegue nel contesto
-// del loop().
+// La callback presenza_rilevata non usa delay(): accende il rele' e salva
+// l'istante; lo spegnimento avviene nel loop() dopo 3 s. Tocca l'hardware,
+// quindi e' registrata con Bridge.provide_safe(), che la esegue nel
+// contesto del loop().
 //
-// LIBRERIE: Arduino_RouterBridge, Adafruit SSD1306, Adafruit GFX Library
+// LIBRERIE: U8g2 per il display OLED (Adafruit SSD1306 non compila con il
+// core arduino:zephyr); Arduino_RouterBridge fa parte della piattaforma.
 // ============================================================
 
 #include <Arduino_RouterBridge.h>
-#include <Wire.h>
-#include <Adafruit_GFX.h>
-#include <Adafruit_SSD1306.h>
+#include <U8g2lib.h>
 
-#define OLED_W   128
-#define OLED_H   64
-#define OLED_RST -1
-#define OLED_ADDR 0x3C
-#define PIN_RELE 8       // D8, logica attiva-bassa
+#define PIN_RELE 8
 
-Adafruit_SSD1306 oled(OLED_W, OLED_H, &Wire, OLED_RST);
+U8G2_SSD1306_128X64_NONAME_F_HW_I2C oled(U8G2_R0, U8X8_PIN_NONE);
 
 String ultimoOggetto = "-";
 int ultimaConf = 0;
 int contatore = 0;
 
-// Stato non bloccante del rele'
-const unsigned long DURATA_RELE = 3000;  // 3 s
+// Attivazione non bloccante del rele'
 bool releAttivo = false;
-unsigned long tOnRele = 0;
-
-// Flag per aggiornare l'OLED dal loop(): la callback si limita a impostare i
-// dati, il disegno effettivo (piu' lento) avviene nel loop().
-volatile bool oledDaAggiornare = false;
+unsigned long tAccensione = 0;
+const unsigned long DURATA_RELE = 3000;  // 3 s
 
 void aggiornaOled() {
-  oled.clearDisplay();
-  oled.setTextSize(1);
-  oled.setTextColor(WHITE);
-  oled.setCursor(0, 0);
-  oled.println("GUARDIANO VISIVO");
-  oled.drawLine(0, 10, 127, 10, WHITE);
-  oled.setCursor(0, 14);
-  oled.print("Rilev: ");
-  oled.println(ultimoOggetto);
-  oled.setCursor(0, 24);
-  oled.print("Conf: ");
-  oled.print(ultimaConf);
-  oled.println("%");
-  oled.setCursor(0, 34);
-  oled.print("Tot: ");
-  oled.print(contatore);
-  oled.println(" eventi");
-  oled.display();
+  oled.clearBuffer();
+  oled.setFont(u8g2_font_6x10_tf);
+  oled.drawStr(0, 8, "GUARDIANO VISIVO");
+  oled.drawLine(0, 10, 127, 10);
+  oled.setCursor(0, 22); oled.print("Rilev: "); oled.print(ultimoOggetto);
+  oled.setCursor(0, 32); oled.print("Conf: ");  oled.print(ultimaConf); oled.print("%");
+  oled.setCursor(0, 42); oled.print("Tot: ");   oled.print(contatore);  oled.print(" eventi");
+  oled.sendBuffer();
 }
 
-// Callback Bridge: aggiorna solo lo stato e AVVIA il rele' (non blocca).
 void presenza_rilevata(String oggetto, int confidenza) {
   contatore++;
   ultimoOggetto = oggetto;
   ultimaConf = confidenza;
-
-  Serial.print("Rilevato: ");
-  Serial.print(oggetto);
-  Serial.print(" (");
-  Serial.print(confidenza);
-  Serial.println("%)");
-
-  // Attiva il rele' in modo NON bloccante (attiva-bassa): lo spegnimento
-  // avviene nel loop() dopo DURATA_RELE.
-  digitalWrite(PIN_RELE, LOW);
+  Serial.print("Rilevato: "); Serial.print(oggetto);
+  Serial.print(" ("); Serial.print(confidenza); Serial.println("%)");
+  // Attiva il rele' (logica attiva-alta) in modo non bloccante
+  digitalWrite(PIN_RELE, HIGH);
   releAttivo = true;
-  tOnRele = millis();
-
-  oledDaAggiornare = true;
+  tAccensione = millis();
+  aggiornaOled();
 }
 
 void setup() {
   Serial.begin(115200);
-
   pinMode(PIN_RELE, OUTPUT);
-  digitalWrite(PIN_RELE, HIGH);  // fail-safe: rele' OFF all'avvio
-
-  Wire.begin();
-  oled.begin(SSD1306_SWITCHCAPVCC, OLED_ADDR);
-  oled.clearDisplay();
-  oled.setTextColor(WHITE);
-  oled.setCursor(0, 0);
-  oled.println("GUARDIANO VISIVO");
-  oled.println("In attesa...");
-  oled.display();
-
+  digitalWrite(PIN_RELE, LOW);   // fail-safe: rele' OFF
+  oled.begin();
+  oled.clearBuffer();
+  oled.setFont(u8g2_font_6x10_tf);
+  oled.drawStr(0, 8, "GUARDIANO VISIVO");
+  oled.drawStr(0, 22, "In attesa...");
+  oled.sendBuffer();
   Bridge.begin();
-  // provide_safe: la callback tocca l'hardware (rele'/OLED/Serial).
   Bridge.provide_safe("presenza_rilevata", presenza_rilevata);
   Serial.println("MCU pronto");
 }
 
 void loop() {
-  // Spegnimento non bloccante del rele' dopo 3 s
-  if (releAttivo && (millis() - tOnRele >= DURATA_RELE)) {
-    digitalWrite(PIN_RELE, HIGH);  // rele' OFF (attiva-bassa)
+  // Spegnimento non bloccante del rele' dopo DURATA_RELE
+  if (releAttivo && (millis() - tAccensione >= DURATA_RELE)) {
+    digitalWrite(PIN_RELE, LOW);   // rele' OFF
     releAttivo = false;
   }
-
-  // Aggiornamento OLED fuori dalla callback RPC
-  if (oledDaAggiornare) {
-    oledDaAggiornare = false;
-    aggiornaOled();
-  }
-
-  delay(20);
+  delay(10);
 }

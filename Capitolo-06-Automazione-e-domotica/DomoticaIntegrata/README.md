@@ -1,95 +1,48 @@
-# Domotica integrata — relè automatico a soglie (Cap. 6)
+# DomoticaIntegrata — relè automatico a soglie (Cap. 6) — PROPOSTA
 
-Progetto completo del capitolo: un'unica App che riunisce **controllo
-manuale via web**, **automazione termica a soglie** e **commutazione tra
-i due modi** con un click. Lo sketch MCU è identico a quello del controllo
-manuale; cambia solo `main.py`, che aggiunge il thread di automazione e i
-pulsanti AUTO / MANUALE.
+Versione proposta dopo la verifica dell'impaginato (12/10/2026, decisione di Boris: opzione A).
+Da applicare e provare nella sessione di test sulla scheda. Il codice coincide con i listati del libro
+dopo lo script `Correggi_Cap06_ArduinoUnoQ.jsx`:
 
-In modo **AUTO** il sistema è autonomo: ogni 10 secondi un thread legge
-l'ultima temperatura del BME280 dal database SQLite del Cap. 4 e comanda
-il relè con **isteresi** (accende sopra 28 °C, spegne sotto 24 °C). In modo
-**MANUALE** il thread continua a girare ma non agisce: comanda l'utente
-dalla dashboard.
+| File | Listato |
+|---|---|
+| `sketch/sketch.ino` | Listato 6.3 (nuovo) |
+| `python/main.py`, prima parte (fino a `time.sleep(10)`) | Listato 6.4 (ex 6.3) |
+| `python/main.py`, seconda parte (da `# -- Interfaccia web`) | Listato 6.5 (ex 6.4) |
 
-## Architettura Bridge
+## Cosa cambia rispetto alla versione precedente
 
-- **MCU** (`sketch/sketch.ino`): identico al controllo manuale. Possiede il
-  relè (pin `D8` = PB4, logica attiva-bassa) e registra `rele_accendi`,
-  `rele_spegni`, `rele_stato`. `loop()` vuoto.
-- **Linux** (`python/main.py`): tre responsabilità su thread separati:
-  1. server Flask (`/`, `/stato`, `/cmd/<azione>` con `on`/`off`/`auto`/`manuale`);
-  2. thread `loop_automatico()` che interroga SQLite e applica le soglie;
-  3. `App.run()` nel thread principale per il Bridge.
+- **Niente database del Cap. 4.** Ogni App vede solo la propria cartella e sulla scheda gira una sola App
+  alla volta (test A4, A7): il modo AUTO non poteva leggere `ambiente.db`. Ora la temperatura la misura
+  lo sketch di questa App con il BME280 e la passa a Python con il servizio Bridge `misura`.
+- **Relè attivo alto** (modulo Futura 2846-RELAY1CH, pin S): `RELE_ON HIGH`, `RELE_OFF LOW`.
+- `misura` usa il bus I2C, quindi è registrata con `Bridge.provide_safe()` (eseguita nel contesto del `loop()`).
+  Se il BME280 non risponde, `misura` restituisce `NAN` e Python stampa "Temperatura non disponibile":
+  il controllo manuale del relè continua a funzionare.
+- Il thread misura la temperatura anche in modo MANUALE (la dashboard la mostra sempre), ma comanda il relè
+  solo in modo AUTO.
+- `main.py` definisce `app = Flask(__name__)` (nei listati precedenti mancava).
+- `sketch.yaml`: librerie con versione (formato richiesto da arduino-app-cli 0.13, test A11), senza
+  `Arduino_RouterBridge` (fa parte della piattaforma).
 
-I nomi dei servizi Bridge (`rele_accendi`, `rele_spegni`) coincidono tra
-sketch MCU e Python.
+## Cablaggio
 
-## Dipendenza dal Cap. 4
-
-Il modo AUTO legge da `~/ArduinoApps/iot_ambientale/dati.db`, il database
-prodotto dall'App **iot_ambientale** del Cap. 4 (tabella `misurazioni`,
-colonne `temperatura` e `timestamp`). Perché AUTO abbia dati su cui agire,
-quella App deve essere in esecuzione in background. In modo MANUALE il DB
-non serve.
-
-## Isteresi (evita l'effetto flip-flop)
-
-`SOGLIA_ON = 28.0` e `SOGLIA_OFF = 24.0` creano una "zona di silenzio" di
-4 °C: acceso il relè resta acceso finché la temperatura non scende sotto
-24 °C; spento resta spento finché non risale sopra 28 °C. Senza isteresi,
-una temperatura oscillante attorno a una singola soglia farebbe commutare
-il relè decine di volte al minuto (chattering), usurandolo. Si modificano
-i due valori nel codice Python **senza toccare lo sketch MCU**.
-
-## Fix di revisione applicati
-
-- **Race condition rimossa**: nel listato del libro la lettura
-  `attuale = stato["rele"]` avveniva dentro `with lock:`, ma il blocco
-  decisionale `if temp > SOGLIA_ON ...` veniva eseguito fuori dal lock.
-  Qui tutta la logica condizionale (lettura, decisione e chiamata al
-  Bridge) è racchiusa nel `with lock:`, reso **rientrante** con
-  `threading.RLock()` perché `rele_accendi()`/`rele_spegni()`
-  riacquisiscono il lock (rif. `cap6_code.md`, riga "Thread automazione
-  loop_automatico").
-- **Percorso DB robusto**: `DB_PATH` usa
-  `os.path.expanduser("~/ArduinoApps/iot_ambientale/dati.db")` invece del
-  path assoluto hard-coded `/home/arduino/...`, allineato al nome cartella
-  e file del Cap. 4.
-- **URL uniformato**: la dashboard è annunciata come
-  `http://arduino.local:5001`, eliminando la discrepanza
-  `arduino.local` vs `<IP-arduino>` segnalata in revisione.
-
-## Componenti e cablaggio
-
-Modulo relè 1 canale a **5 V** (es. Futura 2846-RELAY1CH), logica
-attiva-bassa:
-
-| Modulo relè | Arduino UNO Q        | Nota                              |
-|-------------|----------------------|-----------------------------------|
-| VCC         | 5V (JANALOG pin 5)   | Alimentazione bobina              |
-| GND         | GND                  | Massa comune                      |
-| IN          | D8 (PB4)             | Segnale controllo, attiva-bassa   |
-
-Il sensore **BME280** non è cablato a questa App: la temperatura arriva
-dal DB del Cap. 4.
-
-> **Sicurezza** — i contatti commutano fino a 250 V CA. Per i test usare un
-> LED con resistore da 220 Ω tra COM e NO a 5 V. Non manipolare cablaggi a
-> tensione di rete con la scheda alimentata.
+| Componente | Pin | Arduino UNO Q |
+|---|---|---|
+| Modulo relè 2846-RELAY1CH | VCC / GND / S | 5V (JANALOG) / GND / D8 (PB4) |
+| BME280 (GY-BME280, indirizzo 0x76) | VCC / GND / SDA / SCL | 3,3 V / GND / D20 / D21 |
 
 ## Come eseguire
 
-1. (Opzionale per AUTO) avviare l'App **iot_ambientale** del Cap. 4, così
-   il DB `dati.db` viene popolato con le letture del BME280.
-2. Importare questa cartella in Arduino App Lab e premere Run.
-3. Aprire `http://arduino.local:5001` da un browser sulla stessa rete.
-4. Usare **Accendi**/**Spegni** per il controllo manuale, oppure
-   **Modo AUTO** per lasciare che la temperatura comandi il relè. La tab
-   **Main** della Console mostra i log `[AUTO] T=… → ON/OFF`.
+1. Importare la cartella in App Lab e premere Run (una sola App alla volta).
+2. Aprire `http://<nome-scheda>.local:5001` da un browser sulla stessa rete (la porta 5001 è dichiarata in `app.yaml`).
+3. Accendi/Spegni per il controllo manuale, Modo AUTO per lasciare che la temperatura comandi il relè
+   (ON sopra 28 °C, OFF sotto 24 °C). I log `[AUTO] …` compaiono nel tab Python della Console.
 
-Per l'avvio automatico a ogni accensione, impostare l'App come predefinita
-in App Lab.
+## Da verificare nel test
 
-Codice tratto dal Capitolo 6 (sezioni "Automazione basata su soglie" e
-"Progetto completo: domotica integrata").
+- Compilazione con le tre librerie e avvio; `Bridge.call("misura")` restituisce la temperatura (float) con il
+  BME280 collegato e `nan` senza sensore, senza errori o timeout con `provide_safe`.
+- Relè collegato: Accendi/Spegni corretti (attivo alto), nessuno scatto all'avvio.
+- Modo AUTO: scaldando il sensore oltre 28 °C (per esempio con le dita o un phon a distanza) il relè si accende
+  e il log mostra `[AUTO] T=… C > 28.0 -> ON`; sotto 24 °C si spegne.

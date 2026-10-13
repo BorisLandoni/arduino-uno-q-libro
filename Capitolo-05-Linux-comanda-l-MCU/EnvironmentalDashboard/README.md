@@ -1,62 +1,63 @@
 # Dashboard ambientale — OLED + NeoPixel (Cap. 5)
 
 Progetto completo del capitolo: porta al livello successivo l'IoT del Cap. 4.
-Lo script Python legge periodicamente l'ultimo dato dalla tabella SQLite
-`misurazioni` (popolata dall'app del Cap. 4), lo mostra sul **display OLED
-SSD1306** e usa l'**anello NeoPixel WS2812** come indicatore visivo di stato.
+Ogni 5 secondi lo script Python chiede all'MCU temperatura, umidità e pressione
+del **BME280**, le mostra sul **display OLED** (SSD1306 128×64, libreria
+**U8g2**) e usa l'**anello NeoPixel WS2812** come indicatore di stato.
 
-Lo **sketch MCU e' identico** a quello dell'esempio dimostrativo
-`OledNeopixelDemo`: espone i tre servizi `oled_mostra`, `neo_colore`,
-`neo_effetto`. Cambia solo lo script Python, che ora contiene la logica di
-lettura del database e di mappatura.
+Lo **sketch MCU è identico** a quello dell'esempio `OledNeopixelDemo`: espone i
+servizi `oled_mostra`, `neo_colore`, `neo_effetto` e `bme_temperatura`,
+`bme_umidita`, `bme_pressione`, tutti registrati con `Bridge.provide_safe()`
+(usano I2C e il bus dei NeoPixel, quindi girano nel contesto del `loop()`).
+Cambia solo lo script Python.
+
+Il sensore lo legge lo sketch di questa App: un'App vede solo la propria
+cartella e sulla scheda ne gira una alla volta, quindi il database del Cap. 4
+non è raggiungibile.
 
 ## Mappa di stato
 
-| Condizione | Indicatore anello |
+| Temperatura | Colore dell'anello |
 |---|---|
-| Temp < 20 C | blu (freddo) |
-| 20-25 C | verde (zona comfort) |
-| 25-30 C | giallo (attenzione) |
-| > 30 C | rosso (caldo) |
-| Umidita' >= 70% | blu pulsante (rotazione), priorita' sulla temperatura |
+| sotto 20 °C | blu (freddo) |
+| 20–25 °C | verde (zona comfort) |
+| 25–30 °C | giallo (attenzione) |
+| sopra 30 °C | rosso (caldo) |
 
-## Fix di revisione applicati
+All'avvio l'OLED mostra `Dashboard avvio...` e un LED blu ruota sull'anello.
+Se il BME280 non risponde (le misure arrivano come `NAN`) l'OLED scrive
+`BME280 assente` e l'anello lampeggia arancione.
 
-1. **App.run() raggiungibile**: il ciclo periodico gira in un **thread daemon**
-   e `App.run()` e' l'ultima istruzione del thread principale. Senza questa
-   struttura, `App.run()` resterebbe dopo un `while True` e non verrebbe mai
-   eseguito, lasciando il Bridge non inizializzato (era CRITICO #2 di aprile,
-   gia' corretto e qui mantenuto).
-2. **Allineamento prosa/codice (umidita')**: la descrizione del capitolo
-   prometteva un indicatore "blu pulsante se l'umidita' e' eccessiva" che il
-   codice non implementava (la mappa usava solo la temperatura). In
-   `aggiorna_display()` e' stato aggiunto un controllo: se `umid >= UMID_SOGLIA`
-   (70%) viene lanciato `neo_effetto(3)` (blu pulsante), altrimenti vale la
-   mappa temperatura -> colore (rif. cap5_code.md).
+## Struttura di `python/main.py`
 
-Il percorso del database usa l'utente `arduino`
-(`~/ArduinoApps/iot_ambientale/dati.db` via `os.path.expanduser`), non `/root/`.
+- `leggi_bme280()`: tre `Bridge.call()` verso i servizi del sensore;
+- `colore_da_temperatura()`: la mappa della tabella;
+- `aggiorna_display()`: testo su due righe per l'OLED, colore dell'anello e
+  una riga di log (`T=..C U=..% P=..hPa -> RGB(..)`);
+- `loop_display()`: il ciclo ogni 5 s, in un **thread daemon**; `App.run()` è
+  l'ultima istruzione del thread principale.
 
 ## Componenti e cablaggio
 
-| Periferica | Pin UNO Q | Note |
+| Periferica | Pin Arduino UNO Q | Note |
 |---|---|---|
-| OLED SSD1306 (128x64, I2C, 0x3C) | SDA -> D20, SCL -> D21, VCC -> 3.3V, GND -> GND | stesso bus del BME280 (0x76) |
-| Anello NeoPixel WS2812 (12 LED) | DIN -> D6 (PB1), VCC -> 5V (JANALOG), GND -> GND | luminosita' 50/255 (~20%) |
+| BME280 (I2C, 0x76) | SDA → D20, SCL → D21, VCC → 3,3 V, GND → GND | SDO a GND |
+| OLED SSD1306 (128×64, I2C, 0x3C) | SDA → D20, SCL → D21, VCC → 3,3 V, GND → GND | stesso bus del BME280 |
+| Anello NeoPixel WS2812 (12 LED) | DIN → D6 (PB1), VCC → 5 V, GND → GND | luminosità 50/255 (circa 20%) |
 
-Questa app **non modifica** il database: si limita a leggerlo. Puo' girare in
-contemporanea all'app del Cap. 4, che continua a popolare il DB.
+> Librerie MCU (vedi `sketch/sketch.yaml`, tutte con la versione tra
+> parentesi): **U8g2**, **Adafruit NeoPixel**, **Adafruit BME280 Library** con
+> le dipendenze **Adafruit BusIO** e **Adafruit Unified Sensor**.
 
 ## Come eseguire
 
-1. Avviare (o aver gia' avviato) l'app IoT del Cap. 4, che crea e popola
-   `~/ArduinoApps/iot_ambientale/dati.db`.
-2. Installare le librerie MCU (Adafruit SSD1306, Adafruit GFX, Adafruit
-   NeoPixel) dal Library Manager di App Lab; sono dichiarate in `sketch.yaml`.
-3. Importare la cartella in Arduino App Lab e premere Run.
-4. L'OLED mostra T/U/P aggiornati ogni 5 s; l'anello cambia colore in base alla
-   temperatura (o pulsa blu se l'umidita' e' alta). Se non ci sono dati, l'OLED
-   mostra "Attesa dati..." e l'anello lampeggia arancione.
+1. Collegare BME280, OLED e anello come in tabella.
+2. Importare l'App in Arduino App Lab (zip o cartella) e premere **Run**.
+3. L'OLED mostra T, U e P aggiornati ogni 5 s; l'anello cambia colore in base
+   alla temperatura. Nella Console, tab **Python**, scorre una riga di log per
+   ogni aggiornamento.
 
-Codice tratto dal Capitolo 5 (progetto completo "Dashboard ambientale"), con i
-due fix di revisione applicati.
+Codice tratto dal Capitolo 5 (progetto completo "Dashboard ambientale").
+Provato su Arduino UNO Q senza periferiche collegate: compila (130.892 byte),
+i servizi del BME280 restituiscono `NAN` e lo script passa al ramo
+`BME280 assente`.

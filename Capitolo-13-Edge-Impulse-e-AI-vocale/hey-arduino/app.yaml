@@ -4,4 +4,4 @@ icon: "🔵"
 version: "1.0.0"
 ports:
 bricks:
-  - keyword_spotting
+  - arduino:keyword_spotting

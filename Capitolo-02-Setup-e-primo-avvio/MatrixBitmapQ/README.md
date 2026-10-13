@@ -10,15 +10,13 @@ Visualizza un'immagine fissa (una "Q" stilizzata) sulla **LED Matrix** 8x13
   `loop()` chiama `renderBitmap(logo, 8, 13)` e attende 5 s.
 - **Linux** (`python/main.py`): minimale, solo `App.run()`.
 
-## Nota da verificare — firma di renderBitmap
+## renderBitmap su UNO Q
 
-`renderBitmap(bitmap, righe, colonne)` e' qui usata con un buffer `byte` 8x13.
-Le dimensioni (8x13 = 104 pixel, diverse dall'UNO R4 che e' 8x12) sono coerenti
-con il testo del capitolo, ma la firma esatta va **confermata
-sull'implementazione reale** di `Arduino_LED_Matrix` per UNO Q: alcune varianti
-della libreria accettano solo un frame `uint32_t[3]`. Se cosi' fosse, adattare
-l'esempio convertendo la matrice `logo` nei tre word del frame. Rif. revisione
-cap2 (voce DA-VERIFICARE sul Code Block 23).
+Nella libreria `Arduino_LED_Matrix` di UNO Q (inclusa nel core, da non elencare
+in `sketch.yaml`) `renderBitmap(bitmap, righe, colonne)` e' una macro che chiama
+`loadPixels(&bitmap[0][0], righe * colonne)`: accetta quindi direttamente un
+buffer `byte` 8x13 (104 pixel; l'UNO R4 ha invece una matrice 8x12). Verificato
+in compilazione con il core `arduino:zephyr` 1.0.0.
 
 ## Matrice monocromatica
 

@@ -32,7 +32,7 @@ Flusso bidirezionale:
   30 s, riporta `OFF` (timer in un thread daemon).
 - **Relè (HA → MCU):** dallo switch in HA, Mosquitto consegna `ON`/`OFF` sul topic
   comando; il callback `on_messaggio` chiama `Bridge.call("imposta_rele", 1|0)` e
-  l'MCU aziona fisicamente il relè (logica attiva-bassa: `LOW` = relè acceso).
+  l'MCU aziona fisicamente il relè (modulo attivo alto: `HIGH` = relè acceso).
 
 ## Servizi Bridge (MCU ↔ Python)
 
@@ -65,14 +65,14 @@ stato anche se si riavvia dopo il Q.
 | BME280 — SDA        | D20 (SDA)  | Bus I2C principale `Wire` (PB11)                |
 | BME280 — SCL        | D21 (SCL)  | Bus I2C principale `Wire` (PB10)                |
 | BME280 — VCC / GND  | 3.3V / GND | Indirizzo I2C 0x76 (fallback 0x77)             |
-| Relè — IN           | D8 (PB4)   | Logica attiva-bassa: `LOW` = acceso             |
+| Relè — IN           | D8 (PB4)   | Modulo attivo alto: `HIGH` = acceso            |
 | PIR — OUT           | D2 (PB3)   | Interrupt `RISING`, debounce 5 s                |
 
 Il relè parte in fail-safe spento (`digitalWrite(PIN_RELE, HIGH)` in `setup()`).
 
 ## Software lato Linux / Home Assistant
 
-- **Mosquitto** già installato (Cap. 7) e in ascolto su `localhost:1883`.
+- **Mosquitto** già installato (Cap. 7) e in ascolto in rete sulla porta 1883 (`listener 1883` + `allow_anonymous true`): dal container dell'App la scheda si raggiunge come `msgpack-rpc-router`.
 - **Home Assistant** su macchina dedicata (RPi 4 / PC / Docker). Aggiungere
   l'integrazione **MQTT** puntando come broker host all'IP del Q e porta 1883.
   Le entità compaiono da sole grazie a MQTT Discovery.
@@ -84,12 +84,15 @@ Il relè parte in fail-safe spento (`digitalWrite(PIN_RELE, HIGH)` in `setup()`)
 Dai rilievi in `findings/cap9_code.md`:
 
 1. **paho-mqtt ≥ 2.0 — costruttore `Client()`.** Con il pip della 2.x il
-   costruttore richiede `CallbackAPIVersion`, altrimenti solleva eccezione. Poiché
-   le firme di `on_message`/`on_disconnect` usate qui sono dell'API v1, il client è
-   creato come
-   `mqtt.Client(mqtt.CallbackAPIVersion.VERSION1, client_id=DEVICE_ID, clean_session=False)`.
-   (Con paho-mqtt 1.x da apt funziona anche la firma senza il primo argomento; in
-   alternativa fissare `paho-mqtt<2`.)
+   costruttore accetta la versione dell'API dei callback: usiamo la v2
+   (`mqtt.Client(mqtt.CallbackAPIVersion.VERSION2, client_id=DEVICE_ID, clean_session=False)`),
+   con `on_disconnect(client, userdata, flags, reason_code, properties)`; la
+   riconnessione la gestisce il thread di `loop_start()`. Senza l'argomento la 2.x usa
+   la vecchia API v1, deprecata, e stampa un avviso a ogni avvio. L'immagine Python
+   di App Lab contiene già paho-mqtt 2.1.0.
+
+   Lo sketch riunisce i Listati 9.2 e 9.4, `main.py` i Listati 9.3 e 9.5 (righe del
+   libro identiche; tolti solo i commenti di istruzione come "Aggiungere…").
 2. **Indentazione PIR.** `def reset()` e
    `threading.Thread(target=reset, daemon=True).start()` sono **annidati dentro**
    `movimento_rilevato()`: così un nuovo timer di 30 s parte a ogni rilevazione di

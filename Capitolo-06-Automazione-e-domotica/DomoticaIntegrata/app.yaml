@@ -1,7 +1,7 @@
 name: "Domotica integrata — relè automatico a soglie"
-description: "Dashboard Flask con modo manuale/auto: in AUTO un thread legge la temperatura BME280 dal DB SQLite del Cap. 4 e comanda il relè 5 V su D8 con isteresi (ON 28 °C / OFF 24 °C)."
+description: "Dashboard Flask con modo manuale/AUTO: lo sketch legge il BME280 (servizio Bridge misura) e comanda il relè 5 V su D8 (attivo alto); in AUTO Python applica l'isteresi ON 28 °C / OFF 24 °C."
 icon: "🏠"
-version: "1.0.0"
+version: "1.1.0"
 ports:
   - 5001
 bricks:

@@ -1,2 +1,2 @@
 # Nessuna dipendenza esterna: arduino.app_utils e' fornito da App Lab.
-# 'time' e 'threading' fanno parte della standard library di Python.
+# math, threading e time fanno parte della standard library di Python.

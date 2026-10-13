@@ -1,44 +1,31 @@
-// ============================================================
-// Sketch MCU (STM32U585) — OLED + NeoPixel (Bridge inverso)
-// Capitolo 5 — Linux comanda l'MCU
-//
-// L'MCU e' un esecutore puro: non ha logica applicativa. Espone
-// tre servizi al lato Linux via Bridge e li esegue su richiesta:
-//   oled_mostra(testo)   -> stampa testo sul display OLED SSD1306
-//   neo_colore(r, g, b)  -> colore uniforme dell'anello NeoPixel
-//   neo_effetto(numero)  -> effetto animato (0=off, 1=arcobaleno,
-//                            2=lampeggio, 3=rotazione)
-//
-// HARDWARE:
-//   OLED SSD1306  128x64 I2C 0x3C  -> D20 (SDA) / D21 (SCL), 3.3V
-//   Anello NeoPixel WS2812  12 LED -> D6 (PB1), 5V (JANALOG)
-//
-// LIBRERIE: Arduino_RouterBridge, Adafruit SSD1306,
-//           Adafruit GFX Library, Adafruit NeoPixel
-// ============================================================
-
 #include <Arduino_RouterBridge.h>
-#include <Adafruit_SSD1306.h>
-#include <Adafruit_GFX.h>
+#include <U8g2lib.h>
 #include <Adafruit_NeoPixel.h>
+#include <Adafruit_BME280.h>
 #include <Wire.h>
 
-#define OLED_W 128
-#define OLED_H 64
 #define NEOPIX_PIN 6   // D6 -> PB1
 #define NEOPIX_N 12    // 12 LED nell'anello
 
-Adafruit_SSD1306 display(OLED_W, OLED_H, &Wire, -1);
+U8G2_SSD1306_128X64_NONAME_F_HW_I2C oled(U8G2_R0, U8X8_PIN_NONE);
 Adafruit_NeoPixel strip(NEOPIX_N, NEOPIX_PIN, NEO_GRB + NEO_KHZ800);
+Adafruit_BME280 bme;
+bool bmeOk = false;   // diventa true se il BME280 risponde
 
-// --- Funzione: mostra testo sul display OLED ---
+// --- Funzione: mostra testo sul display OLED (\n = a capo) ---
 void oledMostra(String testo) {
-  display.clearDisplay();
-  display.setTextSize(1);
-  display.setTextColor(SSD1306_WHITE);
-  display.setCursor(0, 0);
-  display.println(testo);
-  display.display();
+  oled.clearBuffer();
+  oled.setFont(u8g2_font_6x10_tf);
+  int y = 12;                       // linea di base della prima riga
+  int inizio = 0;
+  while (inizio <= (int)testo.length()) {
+    int fine = testo.indexOf('\n', inizio);
+    if (fine < 0) fine = testo.length();
+    oled.drawStr(0, y, testo.substring(inizio, fine).c_str());
+    y += 12;                        // riga successiva
+    inizio = fine + 1;
+  }
+  oled.sendBuffer();
 }
 
 // --- Funzione: imposta colore uniforme (R, G, B: 0-255) ---
@@ -49,8 +36,8 @@ void neoColore(int r, int g, int b) {
   strip.show();
 }
 
-// --- Funzione: effetto animato (0=off, 1=arcobaleno,
-//     2=lampeggio, 3=rotazione) ---
+// --- Funzione: effetto animato
+// (0=off, 1=arcobaleno, 2=lampeggio, 3=rotazione) ---
 void neoEffetto(int effetto) {
   switch (effetto) {
     case 0:
@@ -86,33 +73,54 @@ void neoEffetto(int effetto) {
   }
 }
 
+// --- Funzioni: misure del BME280 (NAN se il sensore manca) ---
+float bmeTemperatura() {
+  if (!bmeOk || !bme.takeForcedMeasurement()) return NAN;
+  return bme.readTemperature();         // gradi C
+}
+
+float bmeUmidita() {
+  if (!bmeOk || !bme.takeForcedMeasurement()) return NAN;
+  return bme.readHumidity();            // %
+}
+
+float bmePressione() {
+  if (!bmeOk || !bme.takeForcedMeasurement()) return NAN;
+  return bme.readPressure() / 100.0F;   // hPa
+}
+
 void setup() {
-  Bridge.begin();  // prima di ogni inizializzazione hardware
+  Bridge.begin();   // per primo: apre il canale con Linux
 
   // Inizializza il display OLED (indirizzo I2C 0x3C)
-  if (!display.begin(SSD1306_SWITCHCAPVCC, 0x3C)) {
-    // Indirizzo non trovato: verificare il cablaggio
-    while (1) delay(10);
-  }
-  display.clearDisplay();
-  display.setTextColor(SSD1306_WHITE);
-  display.setTextSize(1);
-  display.setCursor(0, 0);
-  display.println("In attesa...");
-  display.display();
+  oled.begin();
+  oledMostra("In attesa...");
 
   // Inizializza l'anello NeoPixel
   strip.begin();
   strip.setBrightness(50);  // ~20% di luminosita
   strip.show();             // tutti i LED spenti
 
-  // Espone i tre servizi al lato Linux via Bridge
-  Bridge.provide("oled_mostra", oledMostra);
-  Bridge.provide("neo_colore", neoColore);
-  Bridge.provide("neo_effetto", neoEffetto);
+  // Inizializza il BME280 (0x76): una misura a ogni richiesta
+  bmeOk = bme.begin(0x76);
+  if (bmeOk) {
+    bme.setSampling(Adafruit_BME280::MODE_FORCED,
+                    Adafruit_BME280::SAMPLING_X1,   // temperatura
+                    Adafruit_BME280::SAMPLING_X1,   // pressione
+                    Adafruit_BME280::SAMPLING_X1,   // umidita
+                    Adafruit_BME280::FILTER_OFF);
+  }
+
+  // Espone i servizi al lato Linux (eseguiti nel contesto di loop())
+  Bridge.provide_safe("oled_mostra", oledMostra);
+  Bridge.provide_safe("neo_colore", neoColore);
+  Bridge.provide_safe("neo_effetto", neoEffetto);
+  Bridge.provide_safe("bme_temperatura", bmeTemperatura);
+  Bridge.provide_safe("bme_umidita", bmeUmidita);
+  Bridge.provide_safe("bme_pressione", bmePressione);
 }
 
 void loop() {
-  // Nessun loop attivo: l'MCU resta in ascolto via Bridge
+  // Nessun loop attivo: l'MCU resta in ascolto
   delay(10);
 }

@@ -2,7 +2,7 @@
 # Capitolo 7 — Sicurezza e notifiche (versione base).
 #
 # Registra il gestore "motion_detected" che lo sketch MCU invoca via
-# Bridge.call() quando il sensore PIR rileva un movimento. Ad ogni evento
+# Bridge.notify() quando il sensore PIR rileva un movimento. Ad ogni evento
 # esegue tre azioni di notifica:
 #   1. log su database SQLite (allarme.db);
 #   2. pubblicazione di un messaggio JSON sul broker MQTT locale (mosquitto);
@@ -20,19 +20,19 @@ from datetime import datetime
 import os
 
 # ── Configurazione ──────────────────────────────────────────
-MQTT_BROKER = "localhost"
-MQTT_PORT = 1883
-MQTT_TOPIC = "casa/allarme/pir"
+MQTT_BROKER = "msgpack-rpc-router"
+MQTT_PORT   = 1883
+MQTT_TOPIC  = "casa/allarme/pir"
 
-EMAIL_DA = "arduino@tuodominio.com"
-EMAIL_A = "utente@tuodominio.com"
-EMAIL_SMTP = "smtp.gmail.com"
-EMAIL_PORT = 587
-EMAIL_PASS = "password_app_gmail"
+EMAIL_DA    = "arduino@tuodominio.com"
+EMAIL_A     = "utente@tuodominio.com"
+EMAIL_SMTP  = "smtp.gmail.com"
+EMAIL_PORT  = 587
+EMAIL_PASS  = "password_app_gmail"
 
-DB_PATH = os.path.expanduser(
-    "~/ArduinoApps/sicurezza/allarme.db"
-)
+DB_PATH = os.path.join(
+    os.path.dirname(os.path.abspath(__file__)),
+    "..", "allarme.db")
 
 
 # ── Database ────────────────────────────────────────────────

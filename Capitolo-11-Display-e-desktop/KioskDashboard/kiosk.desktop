@@ -1,0 +1,4 @@
+[Desktop Entry]
+Type=Application
+Name=Kiosk dashboard
+Exec=sh -c "until curl -s localhost:5000; do sleep 2; done; chromium --kiosk --no-first-run http://localhost:5000"

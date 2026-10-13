@@ -1,20 +1,7 @@
-#!/usr/bin/env python3
-# hello_gpu.py — primo rendering con OpenGL ES 3.1 su Adreno 702
-#
-# "Hello World" del rendering GPU: apre una finestra GLFW, compila due shader
-# GLSL ES 3.00 e disegna un triangolo con i vertici colorati (rosso, verde,
-# viola UNO Q). Il rasterizer dell'Adreno 702 interpola i colori per ogni
-# pixel.
-#
-# Esecuzione (dal Terminal della scheda):
-#   DISPLAY=:0 python3 hello_gpu.py                 # SBC mode, monitor HDMI
-#   ssh -X arduino@<IP> "DISPLAY=:0 python3 ~/ArduinoApps/gpu_visualizer/hello_gpu.py"
-
+# hello_gpu.py - primo rendering con OpenGL ES 3.1 su Adreno 702
 import glfw
 from OpenGL.GL import *
-import numpy as np
-import ctypes
-import sys
+import numpy as np, ctypes, sys
 
 VERTEX_SHADER = """
 #version 300 es
@@ -37,7 +24,6 @@ void main() {
 }
 """
 
-
 def compila_shader(sorgente, tipo):
     shader = glCreateShader(tipo)
     glShaderSource(shader, sorgente)
@@ -47,25 +33,18 @@ def compila_shader(sorgente, tipo):
         raise RuntimeError(f"Errore shader: {log}")
     return shader
 
-
 def main():
     if not glfw.init():
         sys.exit("Impossibile inizializzare GLFW")
-
-    # Fix revisione: chiediamo esplicitamente un contesto OpenGL ES, non il
-    # profilo desktop di default. Gli shader dichiarano "#version 300 es"
-    # (GLSL ES 3.00): senza questo hint GLFW creerebbe un contesto desktop e
-    # ci affideremmo a GL_ARB_ES3_compatibility, non garantito formalmente.
+    # Contesto OpenGL ES 3.0
     glfw.window_hint(glfw.CLIENT_API, glfw.OPENGL_ES_API)
     glfw.window_hint(glfw.CONTEXT_VERSION_MAJOR, 3)
     glfw.window_hint(glfw.CONTEXT_VERSION_MINOR, 0)
-
     finestra = glfw.create_window(
         640, 480, "Hello GPU - Arduino UNO Q", None, None)
     if not finestra:
         glfw.terminate()
         sys.exit("Impossibile creare la finestra")
-
     glfw.make_context_current(finestra)
 
     # Compila e collega gli shader
@@ -78,16 +57,16 @@ def main():
 
     # Vertici: (x, y, r, g, b) in coordinate normalizzate -1..+1
     vertici = np.array([
-        -0.5, -0.5, 0.85, 0.15, 0.15,   # sinistra, rosso
-         0.5, -0.5, 0.15, 0.85, 0.15,   # destra, verde
-         0.0,  0.5, 0.20, 0.00, 0.52,   # cima, viola UNO Q (#340085)
+        -0.5, -0.5, 0.85, 0.15, 0.15,  # sinistra, rosso
+         0.5, -0.5, 0.15, 0.85, 0.15,  # destra, verde
+         0.0,  0.5, 0.20, 0.00, 0.52,  # cima, viola UNO Q
     ], dtype=np.float32)
 
     vbo = glGenBuffers(1)
     glBindBuffer(GL_ARRAY_BUFFER, vbo)
     glBufferData(GL_ARRAY_BUFFER, vertici.nbytes, vertici, GL_STATIC_DRAW)
 
-    stride = 5 * 4  # 5 float x 4 byte
+    stride = 5 * 4  # 5 float × 4 byte
     pos_loc = glGetAttribLocation(prog, "posizione")
     col_loc = glGetAttribLocation(prog, "colore")
     glEnableVertexAttribArray(pos_loc)
@@ -97,16 +76,13 @@ def main():
                           ctypes.c_void_p(2 * 4))
 
     glClearColor(0.05, 0.05, 0.10, 1.0)  # sfondo quasi nero
-
     while not glfw.window_should_close(finestra):
         glClear(GL_COLOR_BUFFER_BIT)
         glUseProgram(prog)
         glDrawArrays(GL_TRIANGLES, 0, 3)
         glfw.swap_buffers(finestra)
         glfw.poll_events()
-
     glfw.terminate()
-
 
 if __name__ == "__main__":
     main()

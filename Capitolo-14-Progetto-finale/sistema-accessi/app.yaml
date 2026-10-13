@@ -1,7 +1,8 @@
 name: "Sistema di accesso integrato"
-description: "Progetto finale: PIR + webcam YOLOv5n + RFID RC522 + rele + OLED + NeoPixel + BME280. Verifica UID su SQLite, log accessi/ambiente, MQTT e dashboard Flask (porta 5004)."
+description: "Progetto finale: PIR + webcam (Brick Video Object Detection, YoloX-Nano) + RFID RC522 + rele + OLED (U8g2) + NeoPixel + BME280. Verifica UID su SQLite, log accessi/ambiente, MQTT e dashboard Flask (porta 5004)."
 icon: "🔵"
-version: "1.0.0"
+version: "2.0.0"
 ports:
   - 5004
 bricks:
+  - arduino:video_object_detection

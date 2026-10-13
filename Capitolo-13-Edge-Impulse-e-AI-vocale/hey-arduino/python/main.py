@@ -8,12 +8,11 @@ LED RGB verde della scheda via Bridge.
 
 NOTA IMPORTANTE
 ---------------
-Nel libro, "Hey Arduino" e' l'esempio gia' incluso in App Lab (sezione Examples
--> categoria AI): non va ricreato a mano, si apre e si preme Run. Il frammento
-qui sotto e' la versione MINIMALE mostrata nel testo (poche righe) e serve solo
-a far vedere come il Brick espone l'evento "parola riconosciuta" tramite un
-decorator Python. L'API esatta del Brick (nome classe/metodi) puo' variare tra
-le versioni di App Lab: fare riferimento all'esempio ufficiale installato.
+Nel libro, "Hey Arduino" e' l'esempio gia' incluso in App Lab (sezione Examples):
+non va ricreato a mano, si apre e si preme Run. Questa app ne riprende lo schema
+con l'API del Brick usata dall'esempio ufficiale: classe KeywordSpotting e
+metodo on_detect(parola, callback). Il Brick va dichiarato in app.yaml come
+"arduino:keyword_spotting" e usa il modello pre-addestrato fornito da App Lab.
 
 Per il progetto con modello PERSONALIZZATO (parole "accendi"/"spegni", rele' e
 OLED), vedere l'app "assistente-vocale" nella stessa cartella del capitolo.
@@ -21,14 +20,9 @@ OLED), vedere l'app "assistente-vocale" nella stessa cartella del capitolo.
 from arduino.app_utils import App, Bridge
 
 # Il Brick keyword_spotting incapsula acquisizione audio + inferenza + filtraggio.
-# Espone un decorator on_keyword() che riceve l'evento "parola riconosciuta".
-from arduino_bricks import KeywordSpottingBrick
-
-# Modello Edge Impulse pre-addestrato fornito da Arduino con l'esempio built-in.
-kws = KeywordSpottingBrick(model="hey_arduino_v1.eim")
+from arduino.app_bricks.keyword_spotting import KeywordSpotting
 
 
-@kws.on_keyword("hey arduino")
 def on_hey_arduino():
     # Accende il LED RGB verde della scheda: il servizio "led_verde_on" e'
     # fornito dallo sketch MCU (vedi sketch/sketch.ino).
@@ -36,6 +30,8 @@ def on_hey_arduino():
     Bridge.call("led_verde_on")
 
 
-kws.start()
-print("Hey Arduino attivo - dite: hey arduino (a ~30 cm dalla webcam)")
+spotter = KeywordSpotting()
+spotter.on_detect("hey_arduino", on_hey_arduino)
+
+print("Hey Arduino attivo - dite: hey arduino (a ~30 cm dal microfono)")
 App.run()

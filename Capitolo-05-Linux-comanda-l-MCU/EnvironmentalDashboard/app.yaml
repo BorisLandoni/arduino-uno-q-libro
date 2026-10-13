@@ -1,6 +1,6 @@
 name: "Dashboard ambientale — OLED + NeoPixel"
-description: "Python legge l'ultimo dato dal DB SQLite del Cap. 4 e pilota OLED + anello NeoPixel come indicatore di stato (colore da temperatura, blu pulsante su umidita' alta)."
+description: "Python chiede all'MCU le misure del BME280 via Bridge e pilota OLED e anello NeoPixel come indicatore di stato (colore dalla temperatura)."
 icon: "🔵"
-version: "1.0.0"
+version: "1.1.0"
 ports:
 bricks:

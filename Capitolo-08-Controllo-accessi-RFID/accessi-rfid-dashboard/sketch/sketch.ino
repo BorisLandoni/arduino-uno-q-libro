@@ -1,46 +1,19 @@
-/*
- * Capitolo 8 - Controllo accessi RFID (progetto completo con dashboard web)
- * Sketch MCU (STM32U585) per Arduino UNO Q
- *
- * Identico alla versione base: legge l'UID via MFRC522 (SPI), lo invia a Linux
- * con Bridge.call("verifica_uid", uid) e attende la risposta su
- * Bridge.provide("risposta_accesso", ...). In base all'esito attiva il rele e
- * aggiorna l'OLED. La differenza e' tutta lato Python (dashboard Flask).
- *
- * Cablaggio MFRC522 (SPI, header JDIGITAL, alimentazione 3,3 V):
- *   SDA (SS) -> D10 (PB9)
- *   SCK      -> D13 (PB13)
- *   MOSI     -> D11 (PB15)
- *   MISO     -> D12 (PB14)
- *   RST      -> D9  (PB8)
- *   3.3V     -> 3.3V
- *   GND      -> GND
- *   IRQ      -> non collegato (si usa il polling nel loop)
- * Rele su D8 (logica attiva-bassa). OLED SSD1306 su I2C (D20=SDA, D21=SCL).
- */
-
 #include <Arduino_RouterBridge.h>
 #include <SPI.h>
 #include <MFRC522.h>
-#include <Wire.h>
-#include <Adafruit_GFX.h>
-#include <Adafruit_SSD1306.h>
+#include <U8g2lib.h>
 
-#define RST_PIN 9
-#define SS_PIN 10
+#define RST_PIN  9
+#define SS_PIN   10
 #define RELE_PIN 8
-#define OLED_ADDR 0x3C
 
 MFRC522 rfid(SS_PIN, RST_PIN);
-Adafruit_SSD1306 display(128, 64, &Wire);
+
+// OLED SSD1306 128x64 su I2C (indirizzo predefinito 0x3C)
+U8G2_SSD1306_128X64_NONAME_F_HW_I2C oled(U8G2_R0, U8X8_PIN_NONE);
 
 // Variabile risultato: 1=accesso ok, 0=negato, -1=attesa
-// volatile perche' modificata dal callback Bridge.provide() (contesto separato).
 volatile int risultato = -1;
-
-// Prototipi
-void mostraOLED(String linea1, String linea2);
-void attivaRele();
 
 // Bridge.provide: Linux risponde alla verifica UID
 void risposta_accesso(int esito) {
@@ -54,14 +27,12 @@ void setup() {
   SPI.begin();
   rfid.PCD_Init();
 
-  Wire.begin();
-  display.begin(SSD1306_SWITCHCAPVCC, OLED_ADDR);
-  display.clearDisplay();
-  display.setTextColor(WHITE);
+  oled.begin();
+  oled.setFont(u8g2_font_6x10_tf);
   mostraOLED("RFID PRONTO", "Avvicina tessera");
 
   pinMode(RELE_PIN, OUTPUT);
-  digitalWrite(RELE_PIN, HIGH); // Rele spento (logica attiva-bassa)
+  digitalWrite(RELE_PIN, LOW);  // Rele spento (modulo attivo alto)
 }
 
 void loop() {
@@ -86,7 +57,7 @@ void loop() {
 
   // Invia UID al lato Linux tramite Bridge
   risultato = -1;
-  Bridge.call("verifica_uid", uid);
+  Bridge.notify("verifica_uid", uid);
 
   // Attendi risposta per max 3 secondi
   unsigned long t0 = millis();
@@ -103,19 +74,17 @@ void loop() {
 }
 
 void mostraOLED(String linea1, String linea2) {
-  display.clearDisplay();
-  display.setTextSize(1);
-  display.setCursor(0, 0);
-  display.println(linea1);
-  display.setTextSize(1);
-  display.setCursor(0, 20);
-  display.println(linea2);
-  display.display();
+  oled.clearBuffer();
+  oled.setCursor(0, 12);   // y = linea di base del testo
+  oled.print(linea1);
+  oled.setCursor(0, 32);
+  oled.print(linea2);
+  oled.sendBuffer();
 }
 
 void attivaRele() {
-  digitalWrite(RELE_PIN, LOW);  // Rele ON (logica attiva-bassa)
+  digitalWrite(RELE_PIN, HIGH); // Rele ON (modulo attivo alto)
   delay(3000);                  // Apri per 3 secondi
-  digitalWrite(RELE_PIN, HIGH); // Rele OFF
+  digitalWrite(RELE_PIN, LOW);  // Rele OFF
   mostraOLED("RFID PRONTO", "Avvicina tessera");
 }

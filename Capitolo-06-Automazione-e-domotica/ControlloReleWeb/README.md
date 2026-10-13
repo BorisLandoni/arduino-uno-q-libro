@@ -12,12 +12,12 @@ segnale a 3,3 V, dall'altro contatti capaci di commutare carichi fino a
 ## Architettura Bridge
 
 - **MCU** (`sketch/sketch.ino`): possiede il relè (pin `D8` = PB4, logica
-  attiva-bassa) e registra tre servizi:
-  - `rele_accendi` → `digitalWrite(D8, LOW)` (bobina eccitata, contatti chiusi)
-  - `rele_spegni`  → `digitalWrite(D8, HIGH)` (bobina a riposo, contatti aperti)
+  attiva-alta) e registra tre servizi:
+  - `rele_accendi` → `digitalWrite(D8, HIGH)` (bobina eccitata, contatti chiusi)
+  - `rele_spegni`  → `digitalWrite(D8, LOW)` (bobina a riposo, contatti aperti)
   - `rele_stato`   → restituisce `0` (spento) / `1` (acceso)
 
-  Nel `setup()` il pin è inizializzato a `OUTPUT` e portato a `HIGH`
+  Nel `setup()` il pin è inizializzato a `OUTPUT` e portato a `LOW`
   (relè spento) per sicurezza all'avvio. Il `loop()` è vuoto: l'MCU è un
   server di servizi, Linux comanda.
 
@@ -46,13 +46,13 @@ sketch MCU e codice Python.
 ## Componenti e cablaggio
 
 Modulo relè 1 canale a **5 V** (es. Futura 2846-RELAY1CH), logica
-attiva-bassa:
+attiva-alta:
 
 | Modulo relè | Arduino UNO Q        | Nota                              |
 |-------------|----------------------|-----------------------------------|
 | VCC         | 5V (JANALOG pin 5)   | Alimentazione bobina              |
 | GND         | GND                  | Massa comune                      |
-| IN          | D8 (PB4)             | Segnale controllo, attiva-bassa   |
+| IN          | D8 (PB4)             | Segnale controllo, attiva-alta    |
 
 Morsetti di potenza: **COM**, **NO** (normalmente aperto), **NC**
 (normalmente chiuso). Per la maggior parte delle automazioni si usa COM+NO

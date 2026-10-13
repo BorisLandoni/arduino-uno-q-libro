@@ -1,2 +1,2 @@
-opencv-python
-numpy
+# Nessuna dipendenza: il Brick video_object_detection (app.yaml) fornisce
+# arduino.app_bricks.video_objectdetection e il model runner.

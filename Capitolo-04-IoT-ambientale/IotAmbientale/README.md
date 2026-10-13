@@ -34,6 +34,15 @@ BME280 --I2C--> MCU (sketch.ino) --Bridge.call("dati_sensore")--> Linux (main.py
 
 I nomi del servizio Bridge combaciano tra MCU e Python: `dati_sensore`.
 
+## Chart.js in locale
+
+La dashboard carica Chart.js dalla scheda (`<script src="/static/chart.umd.min.js">`,
+Listato 4.3), così funziona anche senza Internet. Flask serve la cartella
+`python/static/`, che contiene già `chart.umd.min.js` (Chart.js 4.5.1,
+licenza MIT, avviso di copyright in testa al file). Per aggiornarlo basta
+sostituire il file con quello di una versione 4.x più recente, scaricato da
+npm o da jsdelivr (`https://cdn.jsdelivr.net/npm/chart.js@4/dist/chart.umd.min.js`).
+
 ## Fix di revisione applicati
 
 Dai rilievi in `findings/cap4_code.md`:
@@ -51,10 +60,13 @@ Dai rilievi in `findings/cap4_code.md`:
 4. **`Adafruit_BME280 bme;`** mantenuta come riga di codice nel blocco dello
    sketch, tra gli `#include` e `void setup()` (nel libro era marcata come prosa).
 
-Nota di coerenza inter-capitolo segnalata nei findings: il Cap. 5 usa un percorso
-DB diverso (`.../iot_ambientale/dati.db`). Qui resta `DB_PATH = "/home/arduino/ambiente.db"`,
-coerente all'interno del Cap. 4; l'allineamento col Cap. 5 va deciso a livello di
-libro, fuori dallo scope di questa app.
+Percorso del database: l'app Python gira in un container Docker, quindi un file
+scritto in `/home/arduino/ambiente.db` resterebbe chiuso nel container e
+andrebbe perso a ogni riavvio. Il DB si crea invece nella cartella dell'app
+(`DB_PATH` calcolato da `__file__`), che sulla scheda corrisponde a
+`~/ArduinoApps/iotambientale/ambiente.db` (l'import in App Lab mette il nome
+dell'App in minuscolo). Da Linux il file resta leggibile: è il percorso usato
+dagli script del Cap. 10.
 
 ## Componenti e cablaggio
 
@@ -71,8 +83,9 @@ bus I2C principale **Wire** (D20 = SDA / PB11, D21 = SCL / PB10):
 Indirizzo I2C: **0x76** (SDO a GND). Con un secondo modulo sullo stesso bus,
 impostare **0x77** collegando SDO a VCC (e aggiornare `bme.begin(0x77)`).
 
-> Libreria MCU: installare **Adafruit BME280 Library** con la dipendenza
-> **Adafruit Unified Sensor** (vedi `sketch/sketch.yaml`).
+> Librerie MCU (vedi `sketch/sketch.yaml`): **Adafruit BME280 Library** con le
+> dipendenze **Adafruit Unified Sensor** e **Adafruit BusIO**, tutte con la
+> versione tra parentesi: App Lab non risolve le dipendenze da solo.
 
 ## Come eseguire
 
@@ -82,9 +95,10 @@ impostare **0x77** collegando SDO a VCC (e aggiornare `bme.begin(0x77)`).
 2. Nella Console → tab **Main** scorrono i log:
    `[timestamp] T=..°C U=..% P=.. hPa`.
 3. Per l'indirizzo IP del dispositivo, nella Console Linux digitare `hostname -I`,
-   poi aprire da browser `http://<IP-del-Q>:5000` per la dashboard.
+   poi aprire da browser `http://<IP-scheda>:5000` per la dashboard.
 4. Ispezione diretta del DB (opzionale):
-   `sqlite3 /home/arduino/ambiente.db "SELECT * FROM misurazioni ORDER BY id DESC LIMIT 10;"`
+   `sqlite3 ~/ArduinoApps/iotambientale/ambiente.db "SELECT * FROM misurazioni ORDER BY id DESC LIMIT 10;"`
+   (la CLI `sqlite3` non e' preinstallata sulla scheda: `sudo apt install sqlite3`).
 
 Codice tratto dal Capitolo 4 (sketch MCU + listato Python espanso con Flask), con
 i fix di `findings/cap4_code.md` applicati.

@@ -25,19 +25,19 @@ from flask import (
 )
 
 # ── Configurazione ──────────────────────────────────────────
-MQTT_BROKER = "localhost"
-MQTT_PORT = 1883
-MQTT_TOPIC = "casa/allarme/pir"
+MQTT_BROKER = "msgpack-rpc-router"
+MQTT_PORT   = 1883
+MQTT_TOPIC  = "casa/allarme/pir"
 
-EMAIL_DA = "arduino@tuodominio.com"
-EMAIL_A = "utente@tuodominio.com"
-EMAIL_SMTP = "smtp.gmail.com"
-EMAIL_PORT = 587
-EMAIL_PASS = "password_app_gmail"
+EMAIL_DA    = "arduino@tuodominio.com"
+EMAIL_A     = "utente@tuodominio.com"
+EMAIL_SMTP  = "smtp.gmail.com"
+EMAIL_PORT  = 587
+EMAIL_PASS  = "password_app_gmail"
 
-DB_PATH = os.path.expanduser(
-    "~/ArduinoApps/sicurezza/allarme.db"
-)
+DB_PATH = os.path.join(
+    os.path.dirname(os.path.abspath(__file__)),
+    "..", "allarme.db")
 FLASK_PORTA = 5002
 
 stato_armato = True   # True = notifiche attive
@@ -220,7 +220,7 @@ Bridge.provide("motion_detected", motion_detected)
 t = threading.Thread(target=avvia_flask, daemon=True)
 t.start()
 
-print(f"[SICUREZZA] Web UI: http://localhost:{FLASK_PORTA}")
+print(f"[SICUREZZA] Web UI: http://<IP-scheda>:{FLASK_PORTA}")
 print(f"[SICUREZZA] MQTT broker: {MQTT_BROKER}:{MQTT_PORT}")
 print("[SICUREZZA] Sistema attivo — in attesa di eventi PIR...")
 App.run()

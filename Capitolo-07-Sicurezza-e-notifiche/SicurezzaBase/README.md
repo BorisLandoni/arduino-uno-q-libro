@@ -17,7 +17,7 @@ cartella `SicurezzaWebUI` dello stesso capitolo.
     `attachInterrupt(digitalPinToInterrupt(PIN_PIR), pir_isr, RISING)`.
   - La ISR `pir_isr()` imposta solo un flag `volatile`; tutta la logica
     (debounce 5 s + notifica) è nel `loop()`.
-  - Quando scatta un evento valido chiama `Bridge.call("motion_detected")`.
+  - Quando scatta un evento valido chiama `Bridge.notify("motion_detected")`.
   - Espone il servizio sincrono `pir_stato` → `pir_leggi_stato()` che
     restituisce `0`/`1` (stato istantaneo del pin), usato in questa
     versione solo per il debug.
@@ -96,7 +96,7 @@ configurare l'email, commentare la riga `invia_email(timestamp)` in
    avvia `main.py`.
 3. Muoversi davanti al sensore: in Console Linux compaiono i messaggi
    `[ALLARME]`, `[LOG]`, `[MQTT]` e `[EMAIL]`; il record viene inserito in
-   `~/ArduinoApps/sicurezza/allarme.db`.
+   `allarme.db` nella cartella dell'App (`~/ArduinoApps/<app>/allarme.db`: l'app gira in un container e vede solo la propria cartella).
 
 Codice tratto dal Capitolo 7 (sezione "Script Python base — gestione
 dell'evento").

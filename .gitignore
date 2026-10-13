@@ -1,0 +1,5 @@
+# File generati sulla scheda o dal PC, da non pubblicare
+__pycache__/
+*.pyc
+.cache/
+*.db

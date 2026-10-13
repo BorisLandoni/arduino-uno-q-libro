@@ -20,15 +20,16 @@ BME280 --I2C--> MCU (sketch.ino) --Bridge.notify("aggiorna_dati")--> Linux (main
                                                     monitor HDMI (hub USB-C)
 ```
 
-- **MCU** (`sketch/sketch.ino`): `Bridge.begin()`; `bme.begin(0x76)` con fallback su
-  `0x77`; `setSampling(MODE_FORCED, X1, X1, X1, FILTER_OFF)`; nel `loop()`
-  `takeForcedMeasurement()`, lettura dei tre valori (`readPressure()/100.0F` per gli
-  hPa) e `Bridge.notify("aggiorna_dati", temp, umid, press)` ogni 5 secondi.
-- **Linux** (`python/main.py`): `Bridge.provide("aggiorna_dati", aggiorna_dati)`
-  registrato a livello di modulo, prima di `App.run()`. Flask gira in un thread daemon
-  separato (non blocca il Bridge) e serve `/` (dashboard) e `/api/dati` (JSON).
-  Un secondo thread daemon lancia Chromium in kiosk **solo dopo** aver verificato che
-  Flask risponda (poll su `http://localhost:5000`).
+- **MCU** (`sketch/sketch.ino`, Listato 11.4): `Bridge.begin()`, `Wire.begin()`,
+  `bme.begin(0x76)`; nel `loop()` lettura dei tre valori (`readPressure()/100.0F` per
+  gli hPa) e `Bridge.notify("aggiorna_dati", temp, umid, press)` ogni 5 secondi.
+- **Linux** (`python/main.py`, Listato 11.5): `Bridge.provide("aggiorna_dati", aggiorna_dati)`
+  registrato prima di `App.run()`. Flask gira in un thread daemon separato (non blocca
+  il Bridge) e serve `/` (dashboard) e `/api/dati` (JSON). **Non avvia il browser**:
+  lo script gira in un container senza Chromium e senza accesso al display.
+- **Browser** (`kiosk.desktop`, Listato 11.7): file di avvio automatico del desktop
+  XFCE da copiare in `~/.config/autostart/`. Aspetta che Flask risponda e apre
+  `chromium --kiosk` su `http://localhost:5000`.
 - **Template** (`python/templates/dashboard.html`): tre card fullscreen (temperatura,
   umidità, pressione) su sfondo viola Qualcomm; JavaScript fa `fetch('/api/dati')` ogni
   5 secondi e aggiorna i valori senza ricaricare la pagina.
@@ -98,12 +99,13 @@ Catena video e alimentazione (bundle del libro):
    alimentatore 5 V/3 A) e il modulo BME280 al bus I2C.
 2. Importare la cartella in Arduino App Lab e premere **Run**: App Lab compila e carica
    lo sketch sull'MCU, avvia `main.py` su Linux e installa in automatico `flask`.
-3. Dopo pochi secondi, sul monitor HDMI compare Chromium a schermo intero con la
-   dashboard; i valori si aggiornano ogni 5 secondi non appena l'MCU invia i dati.
-   In alternativa, da qualsiasi browser della rete: `http://<IP-del-Q>:5000`.
-4. **Avvio automatico**: in App Lab aprire l'app, tre puntini → **Run at startup**,
-   oppure da terminale `arduino-app-cli properties set default user:kiosk_dashboard`.
-   Da quel momento la dashboard parte a ogni accensione del Q.
+3. Per una prova, da un terminale sul desktop della scheda:
+   `DISPLAY=:0 chromium --kiosk --disable-infobars --disable-session-crashed-bubble http://localhost:5000`
+   (Listato 11.2). In alternativa, da qualsiasi browser della rete: `http://<IP-scheda>:5000`.
+4. **Avvio automatico** (Listato 11.7): `arduino-app-cli properties set default user:kioskdashboard`
+   (o **Run at startup** dal menu dell'App), poi `kiosk.desktop` in `~/.config/autostart/`
+   e login automatico dell'utente `arduino` in `/etc/lightdm/lightdm.conf`
+   (`autologin-user=arduino` nella sezione `[Seat:*]`).
 
 Se Chromium non si apre, verificare che la variabile **`DISPLAY=:0`** sia presente nel
 comando (è l'errore più comune quando si lancia il browser da un processo in background).

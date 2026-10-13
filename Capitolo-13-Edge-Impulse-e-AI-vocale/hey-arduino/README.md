@@ -18,18 +18,19 @@ completezza del repository e per documentare l'API del Brick.
 
 Il `python/main.py` qui incluso e' la versione **minimale** mostrata nel libro
 (poche righe): mostra come il Brick espone l'evento "parola riconosciuta"
-tramite il decorator `@kws.on_keyword(...)`. Il nome della classe/metodi del
-Brick puo' cambiare tra le versioni di App Lab: in caso di dubbio fare
-riferimento all'esempio ufficiale installato.
+con `KeywordSpotting().on_detect("hey_arduino", callback)`, la stessa API
+dell'esempio ufficiale (verificata su arduino-app-cli 0.13.0). Il Brick va
+dichiarato in `app.yaml` come `arduino:keyword_spotting`: con il solo
+`keyword_spotting` App Lab risponde "Brick Keyword_spotting Not Found".
 
 ## Cosa fa
 
 1. Il Brick `keyword_spotting` (lato Linux) acquisisce l'audio dal microfono
    della webcam USB, esegue l'inferenza con il modello pre-addestrato
    `hey_arduino_v1.eim` e filtra i risultati.
-2. Quando riconosce la wake word "hey arduino", scatta il decorator
-   `@kws.on_keyword("hey arduino")`, che chiama via Bridge il servizio MCU
-   `led_verde_on`.
+2. Quando riconosce la wake word "hey arduino", il Brick chiama la callback
+   registrata con `spotter.on_detect("hey_arduino", ...)`, che chiama via
+   Bridge il servizio MCU `led_verde_on`.
 3. L'MCU (`sketch/sketch.ino`) riceve la chiamata su
    `Bridge.provide_safe("led_verde_on", ...)` e fa lampeggiare **3 volte** il
    canale verde del LED RGB integrato (active-low).
@@ -60,7 +61,7 @@ la classe rilevata con il livello di confidenza (da 0.0 a 1.0).
 ### Python (`python/requirements.txt`)
 
 - Nessuna dipendenza pip: il Brick `keyword_spotting` (dichiarato in
-  `app.yaml`) fornisce `arduino_bricks` e il runtime Edge Impulse.
+  `app.yaml`) fornisce `arduino.app_bricks.keyword_spotting` e il runtime Edge Impulse.
   `arduino.app_utils` e' fornito da App Lab.
 
 ## Servizi Bridge
@@ -69,6 +70,9 @@ la classe rilevata con il livello di confidenza (da 0.0 a 1.0).
 |----------------|------------|-------------|-----------------------------------------|
 | `led_verde_on` | MCU        | Linux       | Lampeggia 3 volte il LED RGB verde      |
 
-Il Bridge e' usato **one-way** (Linux -> MCU): il lato Python usa `Bridge.call`
-(attende la conferma `ctx.success()`); volendo si puo' usare `Bridge.notify`
-per una notifica fire-and-forget.
+Il Bridge e' usato **one-way** (Linux -> MCU): il lato Python usa `Bridge.call`,
+che attende il ritorno della funzione MCU (circa 0,7 s per i tre lampeggi);
+volendo si puo' usare `Bridge.notify` per una notifica fire-and-forget.
+
+Senza microfono collegato l'app si avvia ma il Brick segnala
+"No Microphone Device Found".

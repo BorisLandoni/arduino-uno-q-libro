@@ -15,10 +15,9 @@
 
 #include <Arduino_RouterBridge.h>
 
-// LED RGB 3 (controllato da MCU): active-low
-#define LED3_R PH10
-#define LED3_G PH11
-#define LED3_B PH12
+// LED RGB 3 (controllato da MCU): active-low. Le costanti LED3_R,
+// LED3_G e LED3_B (PH10/PH11/PH12) sono gia' definite dal core:
+// non vanno ridefinite (PH10 non e' un simbolo valido nello sketch).
 
 void presenza_rilevata(String oggetto, int confidenza) {
   bool presente = (confidenza > 0);

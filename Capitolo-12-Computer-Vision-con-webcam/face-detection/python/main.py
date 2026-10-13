@@ -10,7 +10,9 @@ import time
 import threading
 
 # Classificatore Haar per volti frontali (incluso in OpenCV, nessun download)
-CASCADE = "/usr/share/opencv4/haarcascades/haarcascade_frontalface_default.xml"
+# I classificatori Haar sono inclusi nel pacchetto OpenCV dell'app:
+# cv2.data.haarcascades ne restituisce la cartella
+CASCADE = cv2.data.haarcascades + "haarcascade_frontalface_default.xml"
 face_cascade = cv2.CascadeClassifier(CASCADE)
 if face_cascade.empty():
     print("ERRORE: file cascade non trovato")

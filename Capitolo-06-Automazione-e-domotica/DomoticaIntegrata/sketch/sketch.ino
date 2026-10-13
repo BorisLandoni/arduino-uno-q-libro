@@ -1,48 +1,55 @@
-// Sketch MCU (STM32U585): espone il relè al Bridge.
-// Capitolo 6 — Automazione e domotica (progetto integrato).
-//
-// Identico allo sketch del controllo manuale: l'MCU possiede il relè
-// (pin D8 = PB4, logica attiva-bassa) e registra tre servizi Bridge.
-// Tutta la logica applicativa (web + automazione a soglie) sta in Python.
-//   - rele_accendi : chiude i contatti (bobina eccitata)
-//   - rele_spegni  : apre i contatti (bobina a riposo)
-//   - rele_stato   : restituisce 0 (spento) / 1 (acceso)
-
 #include <Arduino_RouterBridge.h>
+#include <Adafruit_BME280.h>
 
 #define RELE_PIN 8        // D8 -> PB4, uscita digitale 3,3 V
 
-// Logica attiva-bassa: LOW = bobina eccitata (ON), HIGH = a riposo (OFF)
-#define RELE_ON  LOW
-#define RELE_OFF HIGH
+// Logica attiva-alta: HIGH = bobina eccitata (ON)
+//                     LOW  = bobina a riposo (OFF)
+#define RELE_ON  HIGH
+#define RELE_OFF LOW
 
+Adafruit_BME280 bme;      // I2C: SDA = D20, SCL = D21
+bool sensoreOk = false;   // true se il BME280 risponde
 bool statoRele = false;   // false = spento
 
-// Servizio: chiude i contatti del relè
+// Servizi del relè, come nello sketch di ControlloReleWeb
 void releAccendi() {
   digitalWrite(RELE_PIN, RELE_ON);
   statoRele = true;
 }
 
-// Servizio: apre i contatti del relè
 void releSpegni() {
   digitalWrite(RELE_PIN, RELE_OFF);
   statoRele = false;
 }
 
-// Servizio: restituisce lo stato (0 = spento, 1 = acceso)
 int releStato() {
   return statoRele ? 1 : 0;
+}
+
+// Servizio: temperatura in gradi C (NAN se manca il sensore)
+float misura() {
+  if (!sensoreOk) return NAN;
+  bme.takeForcedMeasurement();
+  return bme.readTemperature();
 }
 
 void setup() {
   Bridge.begin();
   pinMode(RELE_PIN, OUTPUT);
   digitalWrite(RELE_PIN, RELE_OFF);   // sicurezza: spento all'avvio
-
-  Bridge.provide("rele_accendi", releAccendi);
-  Bridge.provide("rele_spegni",  releSpegni);
+  sensoreOk = bme.begin(0x76);        // indirizzo I2C del BME280
+  if (sensoreOk) {
+    bme.setSampling(Adafruit_BME280::MODE_FORCED,
+                    Adafruit_BME280::SAMPLING_X1,   // temperatura
+                    Adafruit_BME280::SAMPLING_X1,   // pressione
+                    Adafruit_BME280::SAMPLING_X1,   // umidita
+                    Adafruit_BME280::FILTER_OFF);
+  }
+  Bridge.provide_safe("rele_accendi", releAccendi);
+  Bridge.provide_safe("rele_spegni",  releSpegni);
   Bridge.provide("rele_stato",   releStato);
+  Bridge.provide_safe("misura",  misura);   // I2C: gira nel loop()
 }
 
 void loop() {

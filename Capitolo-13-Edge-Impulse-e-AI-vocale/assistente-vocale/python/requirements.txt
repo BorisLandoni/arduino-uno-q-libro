@@ -1,7 +1,5 @@
 # SDK Edge Impulse per Linux ARM: legge il file .eim, gestisce il buffer audio
-# e restituisce le predizioni. Su Debian installare con:
-#   pip3 install edge_impulse_linux --break-system-packages
+# e restituisce le predizioni. App Lab lo installa al primo Run.
 edge_impulse_linux
-# Acquisizione audio via ALSA (dipende dai pacchetti di sistema
-# python3-pyaudio / portaudio19-dev / libsndfile1, vedi README).
-pyaudio
+# PyAudio NON va elencato: e' gia' nell'immagine di App Lab e, se elencato,
+# uv prova a compilarlo dai sorgenti (manca gcc) e l'installazione fallisce.

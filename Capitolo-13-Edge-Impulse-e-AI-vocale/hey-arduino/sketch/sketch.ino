@@ -17,8 +17,9 @@
 
 #include <Arduino_RouterBridge.h>
 
-// Canale verde del LED RGB integrato (active-low).
-#define LED_VERDE LEDG
+// Canale verde di LED3, il LED RGB pilotato dall'MCU (active-low).
+// LED3_G e' definito dal core di Arduino UNO Q (LEDG non esiste).
+#define LED_VERDE LED3_G
 
 void lampeggiaVerde() {
   for (int i = 0; i < 3; i++) {
@@ -31,9 +32,8 @@ void lampeggiaVerde() {
 
 // Servizio Bridge chiamato dal lato Linux a ogni wake word riconosciuta.
 // provide_safe: la callback tocca l'hardware (esecuzione nel contesto loop()).
-void led_verde_on(BridgeContext& ctx) {
+void led_verde_on() {
   lampeggiaVerde();
-  ctx.success();
 }
 
 void setup() {
@@ -45,5 +45,6 @@ void setup() {
 }
 
 void loop() {
-  Bridge.process();
+  // Niente da fare: le chiamate Bridge registrate con provide_safe()
+  // vengono eseguite automaticamente tra un giro e l'altro di loop().
 }

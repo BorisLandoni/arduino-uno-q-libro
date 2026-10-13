@@ -6,7 +6,11 @@ Fa scorrere il testo "Arduino UNO Q" da destra a sinistra sulla **LED Matrix**
 ## Come funziona
 
 - **MCU** (`sketch/sketch.ino`): usa la libreria `Arduino_LED_Matrix` (inclusa
-  nel board support package). In `loop()` apre il disegno con `beginDraw()`,
+  nel board support package) insieme ad `ArduinoGraphics`, che fornisce le
+  funzioni di testo e disegno. `#include <ArduinoGraphics.h>` va scritto
+  **prima** di `#include "Arduino_LED_Matrix.h"` e `sketch.yaml` deve elencare
+  `ArduinoGraphics (1.1.5)` con la versione: senza, lo sketch non compila
+  ("has no member named 'beginDraw'"). In `loop()` apre il disegno con `beginDraw()`,
   imposta il font `Font_5x7`, avvia il testo con `beginText()` e lo fa scorrere
   con `endText(SCROLL_LEFT)`. La velocita' e' controllata da
   `textScrollSpeed(80)` (ms per frame; valori 40 = veloce, 150 = lento).

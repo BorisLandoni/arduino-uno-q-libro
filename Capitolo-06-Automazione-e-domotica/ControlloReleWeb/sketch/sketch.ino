@@ -1,20 +1,11 @@
-// Sketch MCU (STM32U585): espone il relè al Bridge.
-// Capitolo 6 — Automazione e domotica.
-//
-// L'MCU possiede il relè fisicamente (pin D8 = PB4, logica attiva-bassa)
-// e registra tre servizi Bridge che Linux puo' chiamare:
-//   - rele_accendi : chiude i contatti (bobina eccitata)
-//   - rele_spegni  : apre i contatti (bobina a riposo)
-//   - rele_stato   : restituisce 0 (spento) / 1 (acceso)
-// Il loop() e' vuoto: l'MCU e' un server di servizi, Linux comanda.
-
 #include <Arduino_RouterBridge.h>
 
 #define RELE_PIN 8        // D8 -> PB4, uscita digitale 3,3 V
 
-// Logica attiva-bassa: LOW = bobina eccitata (ON), HIGH = a riposo (OFF)
-#define RELE_ON  LOW
-#define RELE_OFF HIGH
+// Logica attiva-alta: HIGH = bobina eccitata (ON)
+//                     LOW  = bobina a riposo (OFF)
+#define RELE_ON  HIGH
+#define RELE_OFF LOW
 
 bool statoRele = false;   // false = spento
 
@@ -39,9 +30,8 @@ void setup() {
   Bridge.begin();
   pinMode(RELE_PIN, OUTPUT);
   digitalWrite(RELE_PIN, RELE_OFF);   // sicurezza: spento all'avvio
-
-  Bridge.provide("rele_accendi", releAccendi);
-  Bridge.provide("rele_spegni",  releSpegni);
+  Bridge.provide_safe("rele_accendi", releAccendi);
+  Bridge.provide_safe("rele_spegni",  releSpegni);
   Bridge.provide("rele_stato",   releStato);
 }
 

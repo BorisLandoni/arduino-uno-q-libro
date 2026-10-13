@@ -1,47 +1,44 @@
 # Controllo relè via web (Cap. 6)
 
 Controllo manuale via browser di un **modulo relè a 5 V** collegato
-all'Arduino UNO Q. Lo sketch MCU espone il relè al Bridge con tre servizi;
+ad Arduino UNO Q. Lo sketch MCU espone il relè al Bridge con tre servizi;
 uno script Python serve una dashboard Flask con due pulsanti
 (**Accendi** / **Spegni**) e un indicatore di stato che si aggiorna ogni 3 s.
 
 Il relè è il punto dove il digitale incontra il fisico: dal lato MCU un
 segnale a 3,3 V, dall'altro contatti capaci di commutare carichi fino a
-10 A. Un optoaccoppiatore garantisce l'isolamento galvanico tra i due.
+10 A. Tra i due c'è la bobina del relè: i contatti sono isolati
+galvanicamente dal circuito di comando.
 
 ## Architettura Bridge
 
-- **MCU** (`sketch/sketch.ino`): possiede il relè (pin `D8` = PB4, logica
-  attiva-alta) e registra tre servizi:
-  - `rele_accendi` → `digitalWrite(D8, HIGH)` (bobina eccitata, contatti chiusi)
-  - `rele_spegni`  → `digitalWrite(D8, LOW)` (bobina a riposo, contatti aperti)
-  - `rele_stato`   → restituisce `0` (spento) / `1` (acceso)
+- **MCU** (`sketch/sketch.ino`): possiede il relè (`RELE_PIN` = D8 = PB4,
+  logica **attiva-alta**: `RELE_ON` = `HIGH`, `RELE_OFF` = `LOW`) e registra
+  tre servizi:
+  - `rele_accendi` → `digitalWrite(RELE_PIN, HIGH)` (bobina eccitata, contatti
+    chiusi), registrato con `Bridge.provide_safe()`;
+  - `rele_spegni` → `digitalWrite(RELE_PIN, LOW)` (bobina a riposo, contatti
+    aperti), registrato con `Bridge.provide_safe()`;
+  - `rele_stato` → restituisce `0` (spento) / `1` (acceso), registrato con
+    `Bridge.provide()` perché legge solo una variabile.
 
-  Nel `setup()` il pin è inizializzato a `OUTPUT` e portato a `LOW`
-  (relè spento) per sicurezza all'avvio. Il `loop()` è vuoto: l'MCU è un
-  server di servizi, Linux comanda.
+  I due servizi che chiamano `digitalWrite()` usano `provide_safe()`, che li
+  esegue nel contesto del `loop()`. Nel `setup()`, dopo `Bridge.begin()`, il pin
+  è impostato come `OUTPUT` e portato a `LOW` (relè spento) per sicurezza
+  all'avvio. Il `loop()` esegue solo `delay(10)`: l'MCU è un server di
+  servizi, Linux comanda.
 
 - **Linux** (`python/main.py`): le funzioni `rele_accendi()` /
   `rele_spegni()` invocano `Bridge.call("rele_accendi")` /
   `Bridge.call("rele_spegni")` e aggiornano un dizionario `stato` locale
-  protetto da `threading.Lock`. Flask espone `/` (UI), `/stato`
-  (JSON dello stato) e `/cmd/<azione>` (`on`/`off`).
+  protetto da `threading.Lock`. Flask, in un thread daemon sulla porta 5001,
+  espone `/` (UI), `/stato` (JSON dello stato) e `/cmd/<azione>` (`POST`,
+  `on`/`off`); `App.run()` è l'ultima istruzione.
 
 I nomi dei servizi Bridge (`rele_accendi`, `rele_spegni`) coincidono tra
-sketch MCU e codice Python.
-
-## Fix di revisione applicati
-
-- **Import morto rimosso**: il listato del libro importava
-  `render_template_string` dal modulo `flask` ma non lo usava mai
-  (`index()` restituisce la stringa `HTML` raw). L'import è stato ridotto a
-  `from flask import Flask, jsonify`, coerente col progetto integrato
-  (rif. `cap6_code.md`, riga "Blocco import dashboard manuale").
-- **URL uniformato**: la dashboard è annunciata come
-  `http://arduino.local:5001` sia nel log Python sia in questo README,
-  eliminando la discrepanza `arduino.local` (box) vs `<IP-arduino>` (prosa)
-  segnalata in revisione. `arduino.local` è l'alias mDNS dell'Arduino UNO Q
-  sulla rete locale.
+sketch MCU e codice Python. Il servizio `rele_stato` è disponibile ma questo
+script non lo usa: l'indicatore della pagina mostra lo stato del dizionario
+`stato` lato Python.
 
 ## Componenti e cablaggio
 
@@ -52,23 +49,26 @@ attiva-alta:
 |-------------|----------------------|-----------------------------------|
 | VCC         | 5V (JANALOG pin 5)   | Alimentazione bobina              |
 | GND         | GND                  | Massa comune                      |
-| IN          | D8 (PB4)             | Segnale controllo, attiva-alta    |
+| S           | D8 (PB4)             | Segnale controllo, attiva-alta    |
 
 Morsetti di potenza: **COM**, **NO** (normalmente aperto), **NC**
 (normalmente chiuso). Per la maggior parte delle automazioni si usa COM+NO
 (carico spento finché il sistema non lo accende).
 
-> **Sicurezza** — i contatti commutano fino a 250 V CA. Per i test
-> didattici collegare un LED con resistore da 220 Ω tra COM e NO a 5 V:
-> si comporta come un carico reale senza alcun rischio elettrico. Non
-> manipolare mai cablaggi a tensione di rete con la scheda alimentata.
+> **Sicurezza**: i contatti commutano fino a 250 V CA. Per i test
+> didattici basta un LED con un resistore da 220 Ω in serie, alimentato a
+> 5 V attraverso i contatti COM e NO: si comporta come un carico reale senza
+> alcun rischio elettrico. Con carichi a tensione di rete, prima di toccare i
+> morsetti staccare la spina del carico: la tensione resta sui contatti anche
+> quando Arduino UNO Q è spento.
 
 ## Come eseguire
 
 1. Importare la cartella in Arduino App Lab (anche via zip) e premere Run.
-2. Aprire `http://arduino.local:5001` da un browser sulla stessa rete
-   Wi-Fi (computer, tablet o smartphone).
-3. Premere **Accendi** / **Spegni**: il LED rosso sul modulo conferma lo
-   stato attivo; l'indicatore nella pagina si aggiorna ogni 3 secondi.
+2. Aprire `http://<nome-scheda>.local:5001` (oppure `http://<IP-scheda>:5001`)
+   da un browser sulla stessa rete Wi-Fi (computer, tablet o smartphone). La
+   porta 5001 è dichiarata in `app.yaml` alla voce `ports`.
+3. Premere **Accendi** / **Spegni**: il LED sul modulo si accende quando il
+   relè è eccitato; l'indicatore nella pagina si aggiorna ogni 3 secondi.
 
-Codice tratto dal Capitolo 6 (sezione "Controllo manuale via browser").
+Codice del Capitolo 6 (Listati 6.1 e 6.2).

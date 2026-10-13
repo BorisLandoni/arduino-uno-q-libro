@@ -10,14 +10,23 @@ Gli sketch e gli script di questo capitolo sono app App Lab pronte da importare
 
 ## Cosa fa
 
-1. Python apre la webcam su `/dev/video0` e carica il classificatore Haar per
-   volti frontali (`haarcascade_frontalface_default.xml`).
-2. Ogni ciclo (~10 fps) converte il frame in scala di grigi, applica
+1. Python carica il classificatore Haar per volti frontali
+   (`haarcascade_frontalface_default.xml`, percorso da `cv2.data.haarcascades`);
+   se il file non si carica stampa un errore e termina con
+   `raise SystemExit(1)`. Poi apre la webcam con `cv2.VideoCapture(0)`
+   (`/dev/video0`) a 1280x720.
+2. Il ciclo di visione gira in un thread daemon avviato prima di `App.run()`.
+3. Ogni ciclo (~10 fps) converte il frame in scala di grigi, applica
    `equalizeHist` e chiama `detectMultiScale`.
-3. Quando il numero di volti **cambia**, Python invia all'MCU la notifica
-   one-way `Bridge.notify("presenza_rilevata", oggetto, confidenza)`.
-4. L'MCU riceve la notifica su `Bridge.provide_safe("presenza_rilevata", ...)`
-   e accende (LOW, active-low) o spegne il LED RGB verde.
+4. Quando il numero di volti **cambia**, Python invia all'MCU la notifica
+   one-way `Bridge.notify("presenza_rilevata", oggetto, confidenza)`:
+   `("volto", 95)` se c'e' almeno un volto (confidenza indicativa),
+   `("nessuno", 0)` quando il campo visivo torna vuoto.
+5. L'MCU riceve la notifica nella funzione registrata con
+   `Bridge.provide_safe("presenza_rilevata", ...)`, che la esegue nel contesto
+   del `loop()` perche' usa `digitalWrite()` e `Serial`: accende (LOW,
+   active-low) o spegne il canale verde del LED RGB 3 e scrive
+   `Presenza: <oggetto> (<confidenza>%)` sul Serial Monitor.
 
 Il Bridge e' usato **one-way** (Linux -> MCU): l'MCU non risponde, quindi lato
 Python si usa `Bridge.notify` (fire-and-forget) e non `Bridge.call`.
@@ -28,15 +37,17 @@ Python si usa `Bridge.notify` (fire-and-forget) e non `Bridge.call`.
 - Hub USB-C del bundle
 - Webcam USB 1080p del bundle (standard UVC)
 
-Nessun cablaggio esterno: il feedback usa il LED RGB integrato (canale verde,
-pin `PH11`, active-low). La webcam si collega a una porta USB-A dell'hub e Linux
-crea `/dev/video0`.
+Nessun cablaggio esterno: il feedback usa il LED RGB 3 integrato (canale verde
+`LED3_G`, pin `PH11`, active-low). La webcam si collega a una porta USB-A
+dell'hub. Lo script apre l'indice 0 (`/dev/video0`): se
+`v4l2-ctl --list-devices` mostra la webcam su un altro nodo, cambiare l'indice
+in `cv2.VideoCapture()`.
 
 ## Parametri di detection
 
 - `scaleFactor=1.1` - scansione a scale crescenti del 10% (equilibrio
   precisione/velocita').
-- `minNeighbors=5` - filtro anti-falsi-positivi. Aumentatelo a 8-10 in scene con
+- `minNeighbors=5` - filtro anti-falsi-positivi. Aumentarlo a 8-10 in scene con
   motivi ripetitivi (scaffali, grate, tessuti a pattern).
 - `minSize=(60, 60)` - dimensione minima del volto in pixel.
 
@@ -44,7 +55,8 @@ crea `/dev/video0`.
 
 ### Sketch MCU (`sketch/sketch.yaml`)
 
-- `Arduino_RouterBridge` - comunicazione Bridge MCU/Linux.
+Nessuna libreria da elencare: `Arduino_RouterBridge` (comunicazione Bridge
+MCU/Linux) fa parte della piattaforma.
 
 ### Python (`python/requirements.txt`)
 
@@ -58,26 +70,21 @@ crea `/dev/video0`.
 
 ## Servizi Bridge
 
-| Servizio            | Fornito da | Chiamato da | Significato                                   |
-|---------------------|------------|-------------|-----------------------------------------------|
-| `presenza_rilevata` | MCU        | Python      | one-way: `(oggetto: str, confidenza: int)`; confidenza 0 = nessuna presenza |
+| Servizio            | Fornito da | Notificato da | Significato                                 |
+|---------------------|------------|---------------|---------------------------------------------|
+| `presenza_rilevata` | MCU        | Python        | one-way: `(oggetto: str, confidenza: int)`; confidenza 0 = nessuna presenza |
 
 ## Come eseguire
 
-1. In Arduino App Lab importate questa cartella (anche via zip) come nuova App.
-2. Caricate lo sketch MCU e avviate l'App.
-3. Inquadratevi con la webcam: in console compare "Rilevati N volto/i" e il LED
-   RGB verde si accende. Uscendo dal campo visivo il LED si spegne.
+1. In Arduino App Lab importare questa cartella (anche via zip) come nuova App.
+2. Premere Run: App Lab compila e carica lo sketch sull'MCU e avvia `main.py`.
+3. Inquadrarsi con la webcam: nel tab Python della Console compare
+   "Rilevati N volto/i nel campo visivo" e il LED RGB verde si accende. Uscendo
+   dal campo visivo compare "Nessun volto rilevato" e il LED si spegne.
 
-## Fix applicati rispetto al testo del capitolo
+## Nota
 
-- **`exit(1)` -> `raise SystemExit(1)`**: `exit()` (di `site`) puo' non essere
-  disponibile in un'App Lab; `raise SystemExit(1)` e' equivalente e affidabile.
-- **`Bridge.call` -> `Bridge.notify`**: il testo usa `Bridge.call` per una
-  notifica che non attende risposta. `presenza_rilevata` e' one-way, quindi si
-  usa la primitiva fire-and-forget `Bridge.notify`, che non blocca il loop di
-  visione.
-- **MCU con `provide_safe`**: la callback tocca l'hardware (digitalWrite/Serial)
-  e va eseguita nel contesto del `loop()`, non nel thread RPC.
-- Lo sketch MCU (assente nel frammento del capitolo, che mostra solo la parte
-  Python) e' fornito qui per completezza.
+Il capitolo mostra solo la parte Python di questo esempio; lo sketch MCU che
+riceve la notifica e pilota il LED e' incluso nell'app.
+
+Codice del Capitolo 12.

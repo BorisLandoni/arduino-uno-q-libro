@@ -18,10 +18,9 @@ Fa scorrere il testo "Arduino UNO Q" da destra a sinistra sulla **LED Matrix**
 
 ## Matrice monocromatica
 
-La LED Matrix di UNO Q e' **monocromatica** (104 LED blu, 8 righe x 13 colonne).
-I valori di colore passati a `stroke()` e `beginText()` non selezionano una
-tinta: **qualsiasi valore diverso da zero accende il pixel**, `0` lo spegne. Il
-commento nello sketch e' stato chiarito di conseguenza (rif. revisione cap2).
+La LED Matrix di Arduino UNO Q e' **monocromatica** (104 LED blu, 8 righe x 13
+colonne). I valori di colore passati a `stroke()` e `beginText()` non selezionano
+una tinta: **qualsiasi valore diverso da zero accende il pixel**, `0` lo spegne.
 
 ## Timing di boot
 
@@ -39,4 +38,4 @@ Nessun componente esterno: solo Arduino UNO Q e la sua LED Matrix integrata.
 2. Il testo "Arduino UNO Q" scorre sulla matrice. Cambiare `textScrollSpeed()`
    per regolare la velocita' e il testo in `println()` per il messaggio.
 
-Codice tratto dal Capitolo 2 (Code Block 22), commento `stroke()` chiarito.
+Codice del Capitolo 2 (Listato 2.6).

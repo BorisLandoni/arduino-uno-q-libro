@@ -45,6 +45,5 @@ Nessun componente esterno: solo Arduino UNO Q e il LED RGB integrato LED1.
 1. Importare la cartella in Arduino App Lab e premere **Run**.
 2. Lampeggia il rosso di LED1, fisicamente vicino a LED3 sulla scheda.
 
-Codice tratto dal Capitolo 2 (Code Block 7). Lo sketch vuoto e' coerente con il
-testo ("Lasciate lo Sketch invariato o rimuovete tutto lasciando solo setup() e
-loop() vuoti").
+Codice del Capitolo 2 (Listato 2.4). Lo sketch contiene solo `setup()` e
+`loop()` vuoti.

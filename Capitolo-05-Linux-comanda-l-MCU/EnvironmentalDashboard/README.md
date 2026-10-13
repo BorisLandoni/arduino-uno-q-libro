@@ -57,7 +57,4 @@ Se il BME280 non risponde (le misure arrivano come `NAN`) l'OLED scrive
    alla temperatura. Nella Console, tab **Python**, scorre una riga di log per
    ogni aggiornamento.
 
-Codice tratto dal Capitolo 5 (progetto completo "Dashboard ambientale").
-Provato su Arduino UNO Q senza periferiche collegate: compila (130.892 byte),
-i servizi del BME280 restituiscono `NAN` e lo script passa al ramo
-`BME280 assente`.
+Codice del Capitolo 5.

@@ -1,181 +1,145 @@
-# gpu_visualizer — GPU Adreno 702, OpenGL ES e OpenCL (Cap. 10)
+# GpuVisualizer — GPU Adreno 702, OpenGL ES e OpenCL (Cap. 10)
 
 App **interamente lato MPU** (Debian Linux/Python) che sfrutta la GPU
-**Adreno 702** integrata nel SoC **Qualcomm QRB2210** dell'Arduino UNO Q per
-il rendering grafico (**OpenGL ES 3.1**) e il calcolo parallelo
-(**OpenCL 2.0**), tramite lo stack open source **Mesa / freedreno**.
+**Adreno 702** integrata nel SoC **Qualcomm QRB2210** di Arduino UNO Q per
+il rendering grafico (**OpenGL ES**) e il calcolo parallelo (**OpenCL**),
+tramite lo stack open source **Mesa / freedreno** (OpenCL è fornito da
+**rusticl**, l'implementazione OpenCL di Mesa).
 
-Il capitolo costruisce un'unica App App Lab, `gpu_visualizer`, contenitore di
-quattro script Python che si usano in sequenza:
+L'App raccoglie quattro script Python che si usano in sequenza:
 
-| Script                    | Cosa fa                                                                 | Come si lancia |
-|---------------------------|-------------------------------------------------------------------------|----------------|
-| `hello_gpu.py`            | "Hello GPU": triangolo colorato con shader GLSL ES 3.00 (rosso/verde/viola) | a mano dal Terminal |
-| `statistiche_gpu.py`      | Statistiche (media, min/max, dev.std) su temp/umidita/pressione via kernel OpenCL | a mano (no display) |
-| `grafico_temperatura.py`  | Grafico a linee real-time delle ultime 60 letture di temperatura, aggiornato ogni 5 s | a mano dal Terminal |
-| `dashboard_gpu.py`        | **Progetto completo**: dashboard 1280x720 con 3 grafici (temp/umidita/pressione) + statistiche OpenCL | lanciato da `main.py` |
+| Script                    | Cosa fa                                                                 | Display |
+|---------------------------|-------------------------------------------------------------------------|---------|
+| `hello_gpu.py`            | "Hello GPU": triangolo colorato (rosso/verde/viola) con shader GLSL ES 3.00, finestra 640×480 | sì |
+| `statistiche_gpu.py`      | Kernel OpenCL sulle misure delle ultime 24 ore: medie di temperatura, umidità e pressione, minimo, massimo e deviazione standard della temperatura | no |
+| `grafico_temperatura.py`  | Grafico a linee delle ultime 60 letture di temperatura, aggiornato ogni 5 s, finestra 800×480 | sì |
+| `dashboard_gpu.py`        | **Progetto completo**: finestra 1280×720 con 3 grafici (temperatura, umidità, pressione) sugli ultimi 120 campioni; ogni 5 s rilegge il database e stampa media, min, max e sigma calcolati con OpenCL | sì |
 
-`main.py` e' l'**entry point di App Lab**: avvia `dashboard_gpu.py` come
-processo separato (`subprocess.Popen(...)` PRIMA di `App.run()`, non
-bloccante), cosi' App Lab resta in controllo e i log OpenCL/Mesa restano
-visibili nella Console. Imposta `DISPLAY=:0` per il display locale in modalita'
-SBC (monitor HDMI). Gli altri tre script si lanciano a mano dal Terminal.
+Gli script si lanciano **dal terminale della scheda** (vedi "Come eseguire").
+
+## main.py
+
+`main.py` è il file che App Lab esegue quando si preme **Run**: lancia
+`dashboard_gpu.py` come processo separato (`subprocess.Popen(...)` prima di
+`App.run()`, non bloccante) con `DISPLAY=:0`. Da App Lab, però, lo script
+Python gira in un container che vede solo la cartella dell'App: il database
+del Cap. 4 (`~/ArduinoApps/iotambientale/ambiente.db`) e le librerie
+OpenGL/OpenCL installate con apt sul sistema della scheda non sono
+raggiungibili. Per vedere la dashboard con i dati reali la si lancia quindi
+dal terminale, come gli altri script. Sulla scheda gira inoltre una sola App
+alla volta: l'App che raccoglie le misure (`IotAmbientale`, Cap. 4) deve
+restare quella in esecuzione.
 
 ## Niente MCU / niente Bridge
 
 Questo capitolo **non ha codice per l'MCU (STM32U585)** e non usa il servizio
-**Bridge**: tutto gira sull'MPU (Linux). Per questo la cartella `sketch/` e'
-**assente** (come consentito dallo spec App Lab per le app solo-Python).
-L'unico contatto con l'API App Lab e' `from arduino.app_utils import App` +
-`App.run()` in `main.py`, usato correttamente.
+**Bridge**: tutto gira sull'MPU (Linux). Per questo la cartella `sketch/` è
+**assente**. L'unico contatto con l'API App Lab è
+`from arduino.app_utils import App` + `App.run()` in `main.py`.
 
 I dati dei sensori **non** arrivano in tempo reale dall'MCU: gli script leggono
 il **database SQLite** popolato dal progetto ambientale BME280 (Cap. 4), quindi
-la catena hardware (BME280 -> I2C -> MCU -> Bridge -> SQLite) e' quella del
+la catena hardware (BME280 -> I2C -> MCU -> Bridge -> SQLite) è quella del
 Cap. 4. Qui si consuma solo il DB storico.
 
 ## Architettura (solo MPU)
 
 ```
-SQLite (dati.db)  ──►  Python (leggi_db)  ──►  NumPy array (float32)
-                                                   │
-                              ┌────────────────────┼────────────────────┐
-                              ▼                                          ▼
-                    OpenCL (Adreno 702)                       OpenGL ES (Adreno 702)
-                    kernel "stats"/"analizza"                 shader GLSL ES 3.00
-                    media/min/max/sigma  ──► Console          3 grafici a linee ──► finestra 1280x720
+SQLite (ambiente.db)  ──►  Python  ──►  NumPy array (float32)
+                                              │
+                         ┌────────────────────┼────────────────────┐
+                         ▼                                          ▼
+               OpenCL (Adreno 702)                       OpenGL ES (Adreno 702)
+               kernel "stats"/"analizza"                 shader GLSL ES 3.00
+               media/min/max/sigma  ──► terminale        grafici a linee ──► finestra
 ```
 
 Grazie alla **memoria unificata (UMA)**, CPU Cortex-A53 e GPU Adreno 702
-condividono lo stesso pool di **LPDDR4X**: `cl.Buffer(..., COPY_HOST_PTR)` non
-copia i dati su una VRAM separata (come farebbe una GPU discreta via PCIe), ma
-li mappa in memoria condivisa. Trasferimento quasi istantaneo.
+condividono lo stesso pool di **LPDDR4X**. `cl.Buffer(..., COPY_HOST_PTR)`
+copia comunque i dati in un nuovo buffer, ma da RAM a RAM, senza attraversare
+un bus come il PCIe: con qualche migliaio di valori la copia è quasi
+istantanea.
 
 ## Componenti / requisiti
 
-- **Nessun componente hardware aggiuntivo** oltre alla scheda. Il display e'
-  richiesto solo per gli script grafici (`hello_gpu.py`, `grafico_temperatura.py`,
-  `dashboard_gpu.py`):
-  - **SBC mode**: monitor HDMI collegato (display `:0` gia' attivo);
-  - **SSH**: `ssh -X arduino@<IP>` con X forwarding (serve Xming/XQuartz sul PC).
+- **Nessun componente hardware aggiuntivo** oltre alla scheda. Gli script
+  grafici (`hello_gpu.py`, `grafico_temperatura.py`, `dashboard_gpu.py`)
+  richiedono un **monitor collegato** e l'accesso al desktop già fatto
+  (display `:0`); da un terminale SSH si lanciano con `DISPLAY=:0` davanti al
+  comando.
 - `statistiche_gpu.py` non richiede display.
-- Database `~/ArduinoApps/iot_ambientale/dati.db` con la tabella `misurazioni`
-  (colonne `temperatura`, `umidita`, `pressione`, `timestamp`, `id`). Se manca,
-  `grafico_temperatura.py` genera dati simulati; `statistiche_gpu.py` e
-  `dashboard_gpu.py` non disegnano nulla finche' il DB non e' popolato.
+- Database `~/ArduinoApps/iotambientale/ambiente.db` (creato dall'App
+  `IotAmbientale` del Cap. 4) con la tabella `misurazioni` (colonne `id`,
+  `timestamp`, `temp`, `umidita`, `pressione`). Se il database non è
+  leggibile, `grafico_temperatura.py` disegna dati simulati;
+  `statistiche_gpu.py` stampa `Nessun dato nel database.` se non trova misure
+  delle ultime 24 ore; `dashboard_gpu.py` non disegna nulla finché non legge
+  dati. Per usare un altro database adeguare `DB_PATH` nei tre script.
 
 ## Installazione dipendenze GPU (una tantum)
 
-Le librerie GPU vanno installate via **apt** (i binding Mesa collegano il driver
-freedreno), poi il binding GLFW via pip. Dal Terminal di App Lab o via SSH:
+Le librerie GPU si installano via **apt** (i pacchetti Debian sono collegati
+al driver freedreno), da un terminale sulla scheda:
 
 ```sh
 sudo apt update
 sudo apt install -y \
-    python3-pyopengl python3-pyopengl-accelerate python3-numpy \
+    python3-opengl \
+    python3-pyglfw \
+    python3-numpy \
     libgles2-mesa-dev libgl1-mesa-dri \
     python3-pyopencl libglfw3 libglfw3-dev
-pip3 install glfw --break-system-packages
 ```
 
-Verifica che l'Adreno 702 sia visibile come device OpenCL:
+Il binding Python di GLFW è il pacchetto `python3-pyglfw`: negli script si
+importa con `import glfw`.
+
+Verifica che l'Adreno 702 (FD702 per i driver Mesa) sia visibile come
+renderer OpenGL ES (monitor collegato e accesso al desktop già fatto) e come
+dispositivo OpenCL della piattaforma rusticl:
 
 ```sh
-glxinfo -B 2>/dev/null | grep -E "renderer|version"
-python3 -c "import pyopencl as cl; [print(d.name) for p in cl.get_platforms() for d in p.get_devices()]"
+sudo apt install -y mesa-utils
+DISPLAY=:0 glxinfo -B | grep -E "renderer|version"
+clinfo -l
 ```
 
 ## Come eseguire
 
 1. Installare le dipendenze GPU (sopra), una sola volta.
-2. Importare la cartella in Arduino App Lab.
-3. **Dashboard completa**: premere **Run** — `main.py` avvia `dashboard_gpu.py`
-   sul display `:0`. Per l'avvio automatico ad ogni accensione:
-   `arduino-app-cli properties set default user:gpu_visualizer` (oppure
-   **Run As Startup** dall'icona ingranaggio dell'app; vedi Fig. 10.4).
-4. **Script singoli** (dal Terminal della scheda):
+2. Importare la cartella in Arduino App Lab: sulla scheda gli script finiscono
+   in `~/ArduinoApps/gpuvisualizer/python` (l'import mette il nome dell'App in
+   minuscolo).
+3. Lanciare gli script dal terminale della scheda:
    ```sh
+   cd ~/ArduinoApps/gpuvisualizer/python
    DISPLAY=:0 python3 hello_gpu.py
-   DISPLAY=:0 python3 grafico_temperatura.py
    python3 statistiche_gpu.py
+   DISPLAY=:0 python3 grafico_temperatura.py
+   DISPLAY=:0 python3 dashboard_gpu.py
    ```
 
-## Fix di revisione applicati
+## Note sul codice
 
-Dai rilievi in `findings/cap10_code.md`:
+- **Contesto OpenGL ES esplicito.** In tutti gli script GLFW
+  `glfw.window_hint(glfw.CLIENT_API, glfw.OPENGL_ES_API)` precede gli hint di
+  versione (3.0): gli shader dichiarano `#version 300 es` (GLSL ES 3.00) e
+  richiedono un contesto OpenGL ES, non un contesto OpenGL desktop.
+- **Location di uniform e attributi.** In `grafico_temperatura.py` e
+  `dashboard_gpu.py` `glGetUniformLocation` / `glGetAttribLocation` sono
+  chiamate una sola volta dopo `glLinkProgram`, fuori dal ciclo di disegno.
+- **Un solo work-item.** I kernel OpenCL girano su un solo work-item
+  (`global_size=(1,)`) con un ciclo seriale: è una semplificazione didattica,
+  adeguata ai pochi campioni degli esempi (fino a 120 nella dashboard).
 
-1. **Contesto OpenGL ES esplicito.** In tutti gli script GLFW
-   (`hello_gpu.py`, `grafico_temperatura.py`, `dashboard_gpu.py`) e' stato
-   aggiunto `glfw.window_hint(glfw.CLIENT_API, glfw.OPENGL_ES_API)` **prima**
-   degli hint di versione. Senza, GLFW crea un contesto desktop OpenGL mentre
-   gli shader dichiarano `#version 300 es` (GLSL ES 3.00): su freedreno
-   funzionerebbe solo via `GL_ARB_ES3_compatibility`, non garantito.
-2. **Location degli uniform/attribute memoizzate.** In `grafico_temperatura.py`
-   e `dashboard_gpu.py` le chiamate `glGetUniformLocation` /
-   `glGetAttribLocation` sono state spostate **fuori** dal render loop (una
-   volta dopo `glLinkProgram`), eliminando ricerche ripetute nel programma
-   shader a ogni frame.
-3. **Binding GLFW corretto.** Il codice usa l'API di FlorianRhiem
-   (`glfw.window_hint`, `glfw.create_window(w,h,title,None,None)`,
-   `glfw.make_context_current`, costanti `glfw.CONTEXT_VERSION_MAJOR`), che si
-   installa con `pip3 install glfw`, **non** `pyglfw` (binding diverso e datato,
-   rischio di `AttributeError`). Corretto nei comandi di installazione.
+## Dati della GPU
 
-Confermati corretti e mantenuti senza modifiche (dai findings): sintassi
-Python, kernel OpenCL C (`sqrt(s2/n - m*m)`, init `mn=d[0]`), shader GLSL ES,
-API PyOpenCL (`create_some_context(interactive=False)`, `COPY_HOST_PTR`,
-`Program(...).build()`, `enqueue_copy`, `queue.finish()`), e la sequenza
-`subprocess.Popen(...)` prima di `App.run()` in `main.py`.
-
-### Nota didattica (non un bug)
-
-I kernel OpenCL girano su **un solo work-item** (`global_size=(1,)`) con loop
-seriale: semplificazione voluta, adeguata ai dataset piccoli del capitolo
-(60-120 campioni). Il testo enfatizza il parallelismo ("centinaia di
-work-item") come potenzialita' della GPU, non come implementazione di questi
-esempi. Annotato come commento negli script.
-
-## Nota sul nome del database (coerenza cross-capitolo)
-
-I tre script leggono da `~/ArduinoApps/iot_ambientale/dati.db`, coerente
-**all'interno** del Cap. 10 e con la linea-guida del Cap. 5. Attenzione: l'App
-del **Cap. 4** (`IotAmbientale`) salva invece su `/home/arduino/ambiente.db`.
-E' una **inconsistenza cross-capitolo gia' annotata** in revisione (Cap. 4/5):
-va allineato il nome del DB tra Cap. 4, Cap. 5 e Cap. 10. Qui e' mantenuto il
-percorso del Cap. 10 come da testo del capitolo; se si usa il DB del Cap. 4,
-adeguare `DB_PATH` in `statistiche_gpu.py`, `grafico_temperatura.py` e
-`dashboard_gpu.py`.
-
-## Verifica dei fatti (dal capitolo)
-
-- **GPU**: Adreno 702, **OpenGL ES 3.1** + **Vulkan 1.0** (turnip
-  sperimentale), **OpenCL 2.0**; clock 845 MHz; driver **freedreno** (Mesa,
-  open source).
+- **GPU**: Adreno 702 a 845 MHz; **OpenGL ES 3.1** con il driver
+  **freedreno** (Mesa, open source); **Vulkan** 1.1 in hardware (1.0 con il
+  driver turnip); **OpenCL 3.0** tramite rusticl (Mesa), con linguaggio
+  OpenCL C 1.2.
 - **SoC**: Qualcomm **QRB2210**. **CPU** quad-core ARM Cortex-A53.
-- **Memoria**: **LPDDR4X** unificata (UMA) CPU+GPU; ~1.740 MB disponibili sulla
-  variante 2 GB (ABX00162). Nota: la foto della scheda (Fig. 10.1) riporta la
-  sigla "LPDDR4" sul componente, ma la sigla corretta della memoria e'
-  **LPDDR4X**.
+- **Memoria**: **LPDDR4X** unificata (UMA) CPU+GPU; il datasheet indica
+  1.740 MB utilizzabili dalla GPU sulla versione da 2 GB (ABX00162).
 
-## Note sulle figure del capitolo
-
-File reali in `ImmaginiCap10/`: `Fig_10_1_uno-q-architecture-3.png`,
-`Fig_10_2.png`, `Fig_10_3.png`, `Fig_10_4.png`.
-
-- **Fig. 10.1 — MISMATCH da correggere.** Il file **non** e' lo schema a
-  blocchi del SoC promesso dalla didascalia, ma una **foto della scheda** con
-  callout dei componenti fisici (ANX7625, LPDDR4, Qualcomm QRB2210, STM32U585).
-  Mantenere la foto e **riscrivere la didascalia** come mappa fisica dei
-  componenti della scheda (non "schema architetturale"). Correggere anche la
-  sigla memoria in **LPDDR4X**.
-- **Immagini mancanti (box IMMAGINE CONSIGLIATA):**
-  1. **Grafico a barre CPU vs GPU OpenCL** (box redazione a inizio capitolo):
-     moltiplicazione 512x512, convoluzione 1D, FFT 4096 punti; barre CPU blu /
-     GPU viola #340085, valori sulle barre, legenda.
-  2. **Schema a blocchi del SoC**: CPU Cortex-A53 + GPU Adreno 702 sullo stesso
-     die con **LPDDR4X unificata (UMA)**, contrapposto a una GPU discreta con
-     VRAM separata.
-- Rimuovere dal testo la riga segnaposto "FiguraImmagine GPU OpenCL Arduino
-  UNO Q" (P8), residuo di impaginazione.
-
-Codice tratto dal Cap. 10, con i fix di `findings/cap10_code.md` applicati.
+Codice del Capitolo 10 (Listati 10.2–10.5).

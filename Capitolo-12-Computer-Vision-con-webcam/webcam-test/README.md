@@ -10,13 +10,15 @@ Gli sketch e gli script di questo capitolo sono app App Lab pronte da importare
 
 ## Cosa fa
 
-1. Apre la webcam su `/dev/video0` con `cv2.VideoCapture(0)`.
+1. Apre la webcam con `cv2.VideoCapture(0)`, cioe' il dispositivo `/dev/video0`.
 2. Imposta la risoluzione a 1280x720 (720p) e attende 1 secondo che il sensore
    si stabilizzi.
 3. Cattura un frame in formato BGR e lo salva come
    `test_webcam.jpg` nella cartella dell'app (sulla scheda:
    `~/ArduinoApps/webcam-test/test_webcam.jpg`).
-4. Stampa in console risoluzione, numero di canali e percorso del file.
+4. Stampa nel tab Python della Console risoluzione, numero di canali e percorso
+   del file. Se la lettura fallisce stampa
+   `ERRORE: impossibile leggere dalla webcam`.
 
 ## Componenti
 
@@ -25,13 +27,15 @@ Gli sketch e gli script di questo capitolo sono app App Lab pronte da importare
 - Webcam USB 1080p del bundle (standard UVC / USB Video Class)
 
 Nessun cablaggio elettronico: la webcam si collega a una porta USB-A dell'hub e
-Linux la riconosce come dispositivo V4L2 senza driver aggiuntivi. Il nodo
-`/dev/video0` compare automaticamente. La webcam del bundle offre fino a
-1920x1080 a 30 fps (Full HD) e 1280x720 a 60 fps; qui usiamo 720p.
+Linux la riconosce come dispositivo V4L2 senza driver aggiuntivi, con un nodo
+`/dev/videoN`. Lo script apre l'indice 0 (`/dev/video0`): se
+`v4l2-ctl --list-devices` mostra la webcam su un altro nodo, cambiare l'indice
+in `cv2.VideoCapture()`. La webcam del bundle offre fino a 1920x1080 a 30 fps
+(Full HD) e 1280x720 a 60 fps; qui usiamo 720p.
 
 ## Verifica preliminare della webcam
 
-Dalla console Linux di App Lab (o via SSH):
+Da un terminale sulla scheda (per esempio via SSH):
 
 ```bash
 # Verifica del nodo V4L2
@@ -44,7 +48,7 @@ v4l2-ctl --list-devices
 v4l2-ctl -d /dev/video0 --list-formats-ext
 ```
 
-Se `v4l2-ctl` manca, installate il pacchetto: `sudo apt install v4l-utils`.
+Se `v4l2-ctl` manca, installare il pacchetto: `sudo apt install v4l-utils`.
 
 ## Librerie
 
@@ -61,19 +65,20 @@ Nessuno: questa app non usa l'MCU. La cartella `sketch/` non e' inclusa.
 
 ## Come eseguire
 
-1. In Arduino App Lab importate questa cartella (anche via zip) come nuova App.
-2. Avviate l'App. In console compare "Frame acquisito con successo!" con la
-   risoluzione effettiva.
-3. Aprite `~/ArduinoApps/webcam-test/test_webcam.jpg` dal desktop Debian oppure copiatelo
-   sul PC con SCP:
+1. In Arduino App Lab importare questa cartella (anche via zip) come nuova App.
+2. Avviare l'App con Run. Nel tab Python della Console compare "Frame acquisito
+   con successo!" con la risoluzione effettiva.
+3. Aprire `~/ArduinoApps/webcam-test/test_webcam.jpg` dal desktop Debian oppure
+   copiarlo sul PC con SCP:
 
 ```bash
-scp arduino@arduinoq.local:ArduinoApps/webcam-test/test_webcam.jpg .
+scp arduino@<nome-scheda>.local:ArduinoApps/webcam-test/test_webcam.jpg .
 ```
 
 ## Note
 
-- Se la lettura fallisce (`ret` falso), verificate che `/dev/video0` esista e
-  che la webcam sia collegata a una porta dell'hub USB-C.
-- Con due dispositivi video collegati, la seconda webcam sarebbe
-  `cv2.VideoCapture(1)` (`/dev/video1`).
+- Se la lettura fallisce (`ret` falso), verificare che la webcam sia collegata
+  a una porta dell'hub USB-C e su quale nodo `/dev/videoN` compare
+  (`v4l2-ctl --list-devices`), poi usare quell'indice in `cv2.VideoCapture()`.
+
+Codice del Capitolo 12.

@@ -16,10 +16,9 @@ BME280 e OLED sullo stesso bus I2C (**Cap. 4** e **Cap. 5**), accessi RFID
 (**Cap. 8**), MQTT (**Cap. 7** e **Cap. 9**), Brick Video Object Detection
 (presentato nel **Cap. 12**).
 
-I file coincidono con i listati del libro: `sketch/sketch.ino` = Listato 14.1,
-`python/main.py` = Listato 14.2 piu' le due funzioni di supporto
-(`mqtt_pubblica()` e `persona_presente()`), `python/templates/dashboard.html` =
-Listato 14.3; i comandi del database sono il Listato 14.4.
+`python/main.py` contiene, oltre al codice mostrato nel capitolo, le due
+funzioni di supporto `mqtt_pubblica()` e `persona_presente()` descritte nel
+testo.
 
 ## Cosa fa (flusso di un accesso)
 
@@ -34,8 +33,9 @@ Listato 14.3; i comandi del database sono il Listato 14.4.
    invia a Linux con `verifica_uid`.
 4. Python interroga **SQLite** (`SELECT nome FROM utenti WHERE uid=? AND
    attivo=1`) e risponde all'MCU con `risposta_accesso` (nome, 1) se l'UID e'
-   autorizzato, altrimenti ('', 0). Nella Console compare la riga
-   `ACCESSO OK - <UID> (<nome>)` oppure `ACCESSO NEGATO - <UID>`.
+   autorizzato, altrimenti ('', 0). Nel tab Python della Console compare la
+   riga `[data ora] ACCESSO OK - <UID> (<nome>)` oppure
+   `[data ora] ACCESSO NEGATO - <UID>`.
 5. L'MCU, alla risposta: se **ok** porta D8 a `HIGH` per 3 s (rele eccitato,
    porta aperta), scrive "BENVENUTO" e il nome, anello verde; se **negato**
    scrive "Accesso NEGATO", anello rosso, rele fermo.
@@ -118,7 +118,7 @@ paho-mqtt e' gia' presente nell'ambiente Python delle App, come OpenCV
 Con `opencv-python` l'import di cv2
 fallisce ("libGL.so.1").
 
-## Popolare il database e testare (Listato 14.4)
+## Popolare il database e testare
 
 Prima del primo avvio aggiungiamo gli UID autorizzati (in maiuscolo, senza
 separatori) dal terminale della scheda (SSH o terminale di App Lab). Il
@@ -188,3 +188,5 @@ il sistema parte da solo.
 - **utenti**: `uid` (PK), `nome`, `attivo` (default 1)
 - **log**: `id`, `ts`, `nome`, `uid`, `esito` (OK/NEGATO) - per la dashboard
 - **log_ambiente**: `id`, `ts`, `temp`, `umid`, `press` - letture BME280
+
+Codice del Capitolo 14.

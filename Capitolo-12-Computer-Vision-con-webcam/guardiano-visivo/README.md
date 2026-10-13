@@ -5,7 +5,7 @@ Capitolo 12 - Arduino UNO Q. Sistema di sorveglianza: il **Brick
 webcam USB; quando ne trova una con confidenza almeno del 50%, Python notifica
 l'MCU via Bridge. Lo sketch eccita il **rele' su D8 per 3 secondi** e aggiorna
 il **display OLED** (libreria U8g2) con oggetto, confidenza e contatore degli
-eventi. Il codice e' lo stesso dei Listati 12.4 (sketch) e 12.5 (Python).
+eventi.
 
 Gli sketch e gli script di questo capitolo sono app App Lab pronte da importare
 (vedi Cap. 2); sono nel repository GitHub del libro.
@@ -16,9 +16,12 @@ Gli sketch e gli script di questo capitolo sono app App Lab pronte da importare
   `on_detect_all(controlla_persone)`. La callback cerca la chiave `"person"`
   nel dizionario dei rilevamenti, prende la confidenza piu' alta e, se sono
   passati almeno 8 s dall'ultimo allarme, chiama
-  `Bridge.notify("presenza_rilevata", "person", percentuale)`.
-- **MCU** (`sketch/sketch.ino`): `presenza_rilevata(String, int)` registrata con
-  `Bridge.provide_safe()`. Porta D8 a HIGH (modulo rele' **attivo alto**),
+  `Bridge.notify("presenza_rilevata", "person", percentuale)`. Nel tab Python
+  della Console compaiono `Guardiano visivo attivo` e, a ogni allarme,
+  `[HH:MM:SS] persona rilevata (NN%)`.
+- **MCU** (`sketch/sketch.ino`): all'avvio porta D8 a LOW (rele' a riposo) e
+  mostra `In attesa...` sull'OLED. `presenza_rilevata(String, int)` e'
+  registrata con `Bridge.provide_safe()`: porta D8 a HIGH (modulo rele' **attivo alto**),
   salva `millis()` e aggiorna l'OLED. Il `loop()` riporta D8 a LOW dopo 3 s
   senza usare `delay()` lunghi. Nel Serial Monitor compaiono `MCU pronto` e,
   a ogni allarme, `Rilevato: person (87%)` (`Serial` e' un alias di `Monitor`).
@@ -37,3 +40,5 @@ Gli sketch e gli script di questo capitolo sono app App Lab pronte da importare
   `arduino.app_bricks.video_objectdetection`.
 
 Senza webcam App Lab non avvia l'app: `No Camera Device Found`.
+
+Codice del Capitolo 12; lo sketch corrisponde al Listato 12.4.

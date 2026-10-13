@@ -10,9 +10,6 @@ lascia la scheda.
 Gli sketch e gli script di questo capitolo sono app App Lab pronte da importare
 (vedi Cap. 2); sono nel repository GitHub del libro.
 
-Il codice coincide con i listati del libro: `python/kws_base.py` = Listato 13.7,
-`sketch/sketch.ino` = Listato 13.9, `python/main.py` = Listato 13.10.
-
 ## Modello: custom, non pre-addestrato
 
 Questo progetto usa un modello **PERSONALIZZATO** addestrato su Edge Impulse con
@@ -29,7 +26,7 @@ quello vedere l'app `hey-arduino`. Qui il file modello si chiama
 2. Impulse Design: blocco **MFCC** (13 coefficienti) + blocco **NN Classifier**.
 3. Training in cloud, poi Testing su dati non visti.
 4. Deployment -> **Linux (AARCH64)** -> Build: si ottiene il file `.eim`.
-5. Copiarlo sull'Arduino UNO Q (Listato 13.6) e renderlo eseguibile:
+5. Copiarlo su Arduino UNO Q e renderlo eseguibile:
 
    ```bash
    scp assistente_v1.eim arduino@192.168.1.xxx:/home/arduino/
@@ -50,14 +47,18 @@ quello vedere l'app `hey-arduino`. Qui il file modello si chiama
 1. `main.py` (Linux) avvia un thread daemon con l'`AudioImpulseRunner` che legge
    dal microfono (`device_id=1`) e, su una finestra scorrevole di 1000 ms che
    avanza di 250 ms (un quarto della finestra), ripete l'inferenza a ogni passo.
-2. Quando la classe con confidenza massima supera la **soglia 0.75** e non e'
+2. Quando la classe con confidenza massima raggiunge la **soglia 0.75** e non e'
    `noise`, e se e' passato il **cooldown** (2 s):
    - `accendi` (o `hey_arduino`) -> `Bridge.call("rele_accendi", label)`;
    - `spegni` -> `Bridge.call("rele_spegni", label)`.
+
+   Ogni comando riconosciuto compare nel tab Python della Console come
+   `Comando: <parola> (<confidenza>)`.
 3. L'MCU (`sketch/sketch.ino`) esegue la funzione corrispondente
    (`Bridge.provide_safe`), pilota il **rele' su D8** (attivo alto: `HIGH` =
    attivo, `LOW` = disattivo, `LOW` all'avvio) e aggiorna l'**OLED SSD1306**
-   con l'ultima parola e lo stato del rele'.
+   con l'ultima parola e lo stato del rele'. All'avvio l'OLED mostra
+   `Parola: in ascolto` e `Rele: SPENTO`.
 
 Lo script `kws_base.py` e' una versione di **prova senza Bridge**: stampa solo
 le predizioni, utile per verificare modello e microfono prima
@@ -84,8 +85,8 @@ come `card 1, device 0` (verificare con `arecord -l`).
 
 Servono solo per provare il modello da terminale con `kws_base.py`: dentro
 l'App le dipendenze Python le installa App Lab da `requirements.txt` al primo
-Run. Da un terminale sull'Arduino UNO Q (SSH, `adb shell` oppure, in modalita'
-SBC, il terminale del desktop), Listati 13.4 e 13.5:
+Run. Da un terminale su Arduino UNO Q (SSH, `adb shell` oppure, in modalita'
+SBC, il terminale del desktop):
 
 ```bash
 sudo apt-get update
@@ -95,15 +96,13 @@ pip3 install edge_impulse_linux --break-system-packages
 
 ### Verifica del microfono e dell'indice audio
 
-Listati 13.1 e 13.2:
-
 ```bash
 arecord -l
 arecord -D hw:1,0 -f S16_LE -r 16000 -c 1 -d 3 test.wav
 ```
 
 L'indice PortAudio usato da `main.py` e `kws_base.py` (`device_id=1`) puo' NON
-coincidere con la card ALSA. Elencare i dispositivi PortAudio (Listato 13.8) e,
+coincidere con la card ALSA. Elencare i dispositivi PortAudio e,
 se il microfono ha un altro indice, cambiare `device_id=1` nei due file:
 
 ```bash
@@ -112,20 +111,21 @@ python3 -c "import pyaudio; p=pyaudio.PyAudio(); [print(i, p.get_device_info_by_
 
 ## Come si esegue
 
-In App Lab, apri l'app "Assistente vocale", collega la webcam a una porta USB-A
-dell'hub e premi **Run**. L'unica porta USB-C della scheda e' occupata dall'hub
+In App Lab aprire l'app "Assistente vocale", collegare la webcam a una porta
+USB-A dell'hub e premere **Run**. L'unica porta USB-C della scheda e' occupata dall'hub
 (alimentato con l'alimentatore 5 V / 3 A del kit), quindi App Lab deve
 raggiungere la scheda via rete (modalita' Network) oppure si lavora sulla scheda
 in modalita' SBC. App Lab compila lo sketch MCU, avvia `main.py` su Linux e
-inizia ad ascoltare. Pronuncia "accendi"/"spegni" a ~30 cm dalla webcam: il
-rele' scatta e l'OLED mostra parola e stato.
+inizia ad ascoltare (nel tab Python compaiono `Assistente vocale attivo...` e
+`Edge Impulse pronto — in ascolto...`). Pronunciare "accendi"/"spegni" a
+~30 cm dalla webcam: il rele' scatta e l'OLED mostra parola e stato.
 
 ### Avvio automatico
 
-Per far partire l'assistente a ogni accensione, attiva **Run at startup** dal
-menu a freccia accanto al pulsante Run (nelle versioni precedenti di App Lab:
-"Run As Startup" nel menu dell'App, tre puntini). In alternativa, da riga di
-comando (Listato 13.11):
+Per far partire l'assistente a ogni accensione, attivare **Run at startup** dal
+menu a freccia accanto al pulsante Run (in alcune versioni di App Lab la voce si
+chiama "Run As Startup" ed e' nel menu dell'App, tre puntini). In alternativa,
+da riga di comando:
 
 ```bash
 arduino-app-cli properties set default user:assistente-vocale
@@ -149,7 +149,7 @@ arduino-app-cli app start user:assistente-vocale
 - PyAudio (acquisizione audio, basata su PortAudio e ALSA) e' gia' presente
   nell'immagine del container di App Lab e **non va elencato**: se compare in
   `requirements.txt`, `uv` prova a compilarlo dai sorgenti, nel container manca
-  `gcc` e l'intera installazione fallisce (verificato sulla scheda).
+  `gcc` e l'intera installazione fallisce.
 - `time` e `threading` sono nella libreria standard; `arduino.app_utils` e'
   fornito da App Lab.
 
@@ -159,7 +159,7 @@ arduino-app-cli app start user:assistente-vocale
 |-----------------|------------|-------------|-----------------------------------------------|
 | `rele_accendi`  | MCU        | Linux       | Attiva il rele' (D8, HIGH) e aggiorna l'OLED  |
 | `rele_spegni`   | MCU        | Linux       | Disattiva il rele' (D8, LOW) e aggiorna l'OLED |
-| `stato`         | MCU        | Linux       | Ritorna lo stato del rele' ("on"/"off")       |
+| `stato`         | MCU        | Linux       | Ritorna lo stato del rele' ("on"/"off"); `main.py` non lo usa |
 
 Le funzioni MCU (`void rele_accendi(String parola)`, `void rele_spegni(String
 parola)`, `String leggi_stato()`) sono registrate con `Bridge.provide_safe`
@@ -167,7 +167,7 @@ perche' toccano l'hardware (rele' + OLED su I2C): vengono eseguite nel contesto
 del `loop()`, che resta vuoto. Lato Python `Bridge.call` attende la fine della
 funzione MCU e ne riceve l'eventuale valore di ritorno.
 
-## Parametri del sistema (Tab. 13.1)
+## Parametri del sistema
 
 | Parametro               | Valore                          | Note                              |
 |-------------------------|---------------------------------|-----------------------------------|
@@ -176,7 +176,9 @@ funzione MCU e ne riceve l'eventuale valore di ritorno.
 | Frequenza campionamento | 16000 Hz (16 kHz)               | Standard per speech               |
 | Finestra analisi        | 1000 ms, passo 250 ms           | Sliding window (DSP)              |
 | Feature extraction      | MFCC (13 coefficienti)          | Mel-Frequency Cepstral Coeff.     |
-| Soglia confidenza       | 0.75 (75%)                      | Bilanciamento falsi positivi      |
+| Soglia confidenza       | `SOGLIA = 0.75` (75%)           | Bilanciamento falsi positivi      |
 | Cooldown                | 2,0 s                           | Evita comandi duplicati           |
 | Microfono               | Webcam USB UVC (UAC)            | `/dev/snd/*`, ALSA                |
 | Risposta MCU            | Rele' D8 + OLED SSD1306         | Via `Bridge.call()`               |
+
+Codice del Capitolo 13.

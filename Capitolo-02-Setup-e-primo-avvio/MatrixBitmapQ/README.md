@@ -10,13 +10,13 @@ Visualizza un'immagine fissa (una "Q" stilizzata) sulla **LED Matrix** 8x13
   `loop()` chiama `renderBitmap(logo, 8, 13)` e attende 5 s.
 - **Linux** (`python/main.py`): minimale, solo `App.run()`.
 
-## renderBitmap su UNO Q
+## renderBitmap su Arduino UNO Q
 
-Nella libreria `Arduino_LED_Matrix` di UNO Q (inclusa nel core, da non elencare
-in `sketch.yaml`) `renderBitmap(bitmap, righe, colonne)` e' una macro che chiama
-`loadPixels(&bitmap[0][0], righe * colonne)`: accetta quindi direttamente un
-buffer `byte` 8x13 (104 pixel; l'UNO R4 ha invece una matrice 8x12). Verificato
-in compilazione con il core `arduino:zephyr` 1.0.0.
+Nella libreria `Arduino_LED_Matrix` di Arduino UNO Q (inclusa nel core, da non
+elencare in `sketch.yaml`) `renderBitmap(bitmap, righe, colonne)` e' una macro
+che chiama `loadPixels(&bitmap[0][0], righe * colonne)`: accetta quindi
+direttamente un buffer `byte` 8x13 (104 pixel; l'Arduino UNO R4 ha invece una
+matrice 8x12).
 
 ## Matrice monocromatica
 
@@ -38,4 +38,4 @@ Nessun componente esterno: solo Arduino UNO Q e la sua LED Matrix integrata.
 2. La "Q" stilizzata appare fissa sulla matrice. Modificare l'array `logo` per
    disegnare altre icone.
 
-Codice tratto dal Capitolo 2 (Code Block 23).
+Codice del Capitolo 2 (Listato 2.7).

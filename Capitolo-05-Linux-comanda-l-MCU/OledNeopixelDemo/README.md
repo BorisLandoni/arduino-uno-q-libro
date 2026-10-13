@@ -46,6 +46,4 @@ OLED e BME280 convivono sullo stesso bus I2C: indirizzi diversi (0x3C e 0x76).
    esegue gli effetti. Nella Console, tab **Python**, compaiono
    `Avvio sequenza dimostrativa...` e `Sequenza completata.`
 
-Codice tratto dal Capitolo 5 (sketch MCU + script "sequenza dimostrativa").
-Provato su Arduino UNO Q senza periferiche collegate: compila (130.892 byte) e
-la sequenza arriva in fondo senza errori.
+Codice del Capitolo 5.

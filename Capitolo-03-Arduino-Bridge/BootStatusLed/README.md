@@ -11,18 +11,16 @@ stato: **spento** durante l'attesa, **acceso** quando il Bridge e' pronto.
 
 - **MCU** (`sketch/sketch.ino`): in `setup()` `digitalWrite(LED_BUILTIN, HIGH)`
   (LED spento, active-low) prima di `Bridge.begin()`; dopo l'handshake
-  `digitalWrite(LED_BUILTIN, LOW)` (LED acceso = pronto).
-- **Linux** (`python/main.py`): parte minimale che mantiene viva l'app e stampa
-  una conferma in Console; non espone ne' chiama servizi Bridge.
+  `digitalWrite(LED_BUILTIN, LOW)` (LED acceso = pronto). Il `loop()` esegue
+  solo `delay(100)`.
+- **Linux** (`python/main.py`): parte minimale che stampa una conferma in
+  Console e mantiene viva l'app con `App.run()`; non espone ne' chiama servizi
+  Bridge.
 
 ## Convenzione LED (active-low)
 
-Sul UNO Q il LED e' **active-low**: `HIGH = spento`, `LOW = acceso`. I commenti
-dello sketch sono allineati al codice (item #1 della revisione di aprile, dove i
-commenti `LED_BUILTIN` risultavano invertiti, e' risolto). Convenzione adottata:
-**LED acceso = Bridge pronto** (rif. cap3_code.md, Code Block 16-19). Nota: il
-file gia' estratto `Codice/MCU/Cap03_Block08_led_builtin_bridge.ino` usa la
-semantica opposta; qui si segue la versione del testo ODT attuale.
+Sul LED integrato vale la logica active-low: `LOW` = acceso, `HIGH` = spento.
+Convenzione dell'app: **LED acceso = Bridge pronto**.
 
 ## Componenti
 
@@ -35,4 +33,4 @@ Nessun componente esterno: solo Arduino UNO Q e il suo LED integrato.
 2. Il LED resta spento durante il boot di Linux, poi si accende quando il
    Bridge e' pronto.
 
-Codice tratto dal Capitolo 3 (Code Block 16-19), commenti coerenti con la logica active-low.
+Codice del Capitolo 3; lo sketch corrisponde al Listato 3.9.

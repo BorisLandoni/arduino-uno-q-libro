@@ -3,12 +3,7 @@
 Capitolo 8 - Arduino UNO Q. Versione completa del sistema di controllo accessi
 RFID: estende la versione base (`accessi-rfid-base`) con una **dashboard web
 Flask** accessibile da qualsiasi browser della rete locale. Lo sketch MCU e' lo
-stesso; cambia solo il lato Python.
-
-Il codice e' identico ai listati del capitolo: `sketch/sketch.ino` e' il
-Listato 8.1, `python/main.py` il Listato 8.5, `python/requirements.txt` il
-Listato 8.2; la struttura dell'App e' quella del Listato 8.6 e il comando per
-l'avvio automatico quello del Listato 8.7.
+stesso; cambiano `python/main.py` e `python/requirements.txt`.
 
 ## Cosa fa
 
@@ -57,7 +52,7 @@ JDIGITAL.
 
 ### Altri collegamenti
 
-- Rele: VCC a 5 V, GND e ingresso IN su **D8**. Il modulo e' attivo alto: `HIGH`
+- Rele: VCC a 5 V, GND e pin di comando S su **D8**. Il modulo e' attivo alto: `HIGH`
   eccita il rele (porta aperta), `LOW` lo lascia a riposo. Se manca
   l'alimentazione la bobina si diseccita e il rele torna a riposo; se poi la
   porta resti chiusa o si apra dipende dalla serratura (un incontro elettrico
@@ -96,7 +91,7 @@ Sketch Libraries): appartengono alla singola App.
 
 | Servizio            | Fornito da | Notificato da | Significato                        |
 |---------------------|------------|---------------|------------------------------------|
-| `verifica_uid`      | Python     | MCU           | UID letto, da verificare           |
+| `verifica_uid`      | Python     | MCU           | UID letto, da controllare          |
 | `risposta_accesso`  | MCU        | Python        | Esito: 1 = autorizzato, 0 = negato |
 
 ## API web (Flask, porta 5003)
@@ -115,22 +110,22 @@ container.
 
 ## Come eseguire
 
-1. In Arduino App Lab importate questa cartella (anche come zip): l'App e'
+1. In Arduino App Lab importare questa cartella (anche come zip): l'App e'
    `accessi-rfid-dashboard`.
-2. Avviate l'App con il pulsante Run, che compila e carica anche lo sketch. Al
+2. Avviare l'App con il pulsante Run, che compila e carica anche lo sketch. Al
    primo avvio App Lab installa Flask da `requirements.txt` (il log compare nel
    tab Python della Console). Il database `accessi.db` viene creato
    automaticamente da `init_db()`.
-3. Trovate l'indirizzo IP della scheda con `hostname -I` in un terminale sulla
+3. Trovare l'indirizzo IP della scheda con `hostname -I` in un terminale sulla
    scheda (via SSH o adb): e' quello della rete Wi-Fi (per esempio 192.168.x.x),
    mentre gli indirizzi che iniziano con 172 sono le reti interne dei container.
-   Dal browser del PC, sulla stessa rete, aprite `http://indirizzo-ip-arduino:5003`.
-4. Avvicinate una tessera al modulo MFRC522: l'esito compare sull'OLED, il log si
+   Dal browser del PC, sulla stessa rete, aprire `http://<IP-scheda>:5003`.
+4. Avvicinare una tessera al modulo MFRC522: l'esito compare sull'OLED, il log si
    aggiorna nella dashboard e, se autorizzato, si attiva il rele.
 
 ### Avvio automatico al boot
 
-Per far partire il sistema a ogni accensione attivate l'interruttore "Run at
+Per far partire il sistema a ogni accensione attivare l'interruttore "Run at
 startup" di App Lab (nel menu che si apre con la freccia a destra del nome
 dell'App, oppure nel menu a tre puntini dell'App nell'elenco Apps), oppure da un
 terminale sulla scheda:
@@ -176,5 +171,7 @@ di eliminare il record) e' lasciato come estensione, come indicato nel capitolo.
   thread principale del Bridge. `App.run()` (bloccante) e' l'ultima istruzione.
 - La variabile `risultato` nello sketch e' `volatile` (modificata dal callback
   `Bridge.provide()`); il `loop()` usa un timeout di 3 secondi con `millis()`.
-- Come nel listato del libro, lo sketch non dichiara i prototipi di
-  `mostraOLED()` e `attivaRele()`: li genera la compilazione degli sketch `.ino`.
+- Lo sketch non dichiara i prototipi di `mostraOLED()` e `attivaRele()`: li
+  genera la compilazione degli sketch `.ino`.
+
+Codice del Capitolo 8.

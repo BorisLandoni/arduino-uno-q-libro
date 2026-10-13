@@ -27,8 +27,7 @@ controllato dall'MCU STM32U585, sfruttando la logica **active-low**.
 I tre canali sono PWM-capable: con `analogWrite()` si ottengono sfumature
 intermedie. In PWM la logica active-low e' gia' compensata dal core (canali
 dichiarati con polarita' invertita): `analogWrite(LED3_R, 255)` = massima
-luminosita' rossa, `0` = LED spento. Verificato sulla scheda con il core
-`arduino:zephyr` 1.0.0.
+luminosita' rossa, `0` = LED spento.
 
 ## Componenti
 
@@ -37,6 +36,7 @@ Nessun componente esterno: solo Arduino UNO Q e il LED RGB integrato LED3.
 ## Come eseguire
 
 1. Importare la cartella in Arduino App Lab e premere **Run**.
-2. LED3 cicla tra i colori di base ogni 700 ms, con una breve pausa a spento.
+2. LED3 cicla tra i colori di base ogni 700 ms, con una breve pausa a spento
+   (400 ms) prima di ricominciare.
 
-Codice tratto dal Capitolo 2 (Code Block 21), invariato perche' gia' corretto.
+Codice del Capitolo 2 (Listato 2.5).

@@ -7,10 +7,6 @@ registra il log degli accessi. Questa e' la versione base, senza dashboard web:
 serve a collaudare il flusso completo prima di aggiungere l'interfaccia Flask
 (vedi l'app `accessi-rfid-dashboard`).
 
-Il codice e' identico ai listati del capitolo: `sketch/sketch.ino` e' il
-Listato 8.1, `python/main.py` il Listato 8.3; i comandi per aggiungere un utente
-sono quelli del Listato 8.4.
-
 ## Cosa fa
 
 1. L'MCU esegue il polling del modulo MFRC522 e, quando una tessera viene
@@ -62,7 +58,7 @@ JDIGITAL.
 
 ### Altri collegamenti
 
-- Rele: VCC a 5 V, GND e ingresso IN su **D8**. Il modulo e' attivo alto: `HIGH`
+- Rele: VCC a 5 V, GND e pin di comando S su **D8**. Il modulo e' attivo alto: `HIGH`
   eccita il rele (porta aperta), `LOW` lo lascia a riposo. Se manca
   l'alimentazione la bobina si diseccita e il rele torna a riposo; se poi la
   porta resti chiusa o si apra dipende dalla serratura (un incontro elettrico
@@ -96,23 +92,23 @@ standard. `arduino.app_utils` e' fornito da App Lab.
 
 | Servizio            | Fornito da | Notificato da | Significato                        |
 |---------------------|------------|---------------|------------------------------------|
-| `verifica_uid`      | Python     | MCU           | UID letto, da verificare           |
+| `verifica_uid`      | Python     | MCU           | UID letto, da controllare          |
 | `risposta_accesso`  | MCU        | Python        | Esito: 1 = autorizzato, 0 = negato |
 
 ## Come eseguire
 
-1. In Arduino App Lab importate questa cartella (anche come zip): l'App e'
+1. In Arduino App Lab importare questa cartella (anche come zip): l'App e'
    `accessi-rfid-base`.
-2. Avviate l'App con il pulsante Run, che compila e carica anche lo sketch. Il
+2. Avviare l'App con il pulsante Run, che compila e carica anche lo sketch. Il
    database `accessi.db` viene creato automaticamente alla prima esecuzione da
    `init_db()`, insieme a un utente di test con UID `A3:4F:1C:B2`.
-3. Avvicinate una tessera al modulo MFRC522. Nella Console (tab Python) compare
+3. Avvicinare una tessera al modulo MFRC522. Nella Console (tab Python) compare
    il log con timestamp, UID ed esito. L'OLED mostra "ACCESSO OK" o "ACCESSO
    NEGATO"; nel primo caso si sente il click del rele.
 
 ### Aggiungere utenti autorizzati
 
-Leggete prima l'UID di una tessera dal log, poi inseritelo nel database da un
+Leggere prima l'UID di una tessera dal log, poi inserirlo nel database da un
 terminale sulla scheda (via SSH o adb). Il comando `sqlite3` non e'
 preinstallato: la prima volta va installato con `sudo apt install sqlite3`.
 
@@ -146,5 +142,7 @@ cancellarne i dati.
 - Il ciclo di attesa nel `loop()` usa `millis()` per un timeout di 3 secondi: se
   Linux non risponde, l'MCU considera l'accesso negato e torna in attesa,
   evitando blocchi indefiniti.
-- Come nel listato del libro, lo sketch non dichiara i prototipi di
-  `mostraOLED()` e `attivaRele()`: li genera la compilazione degli sketch `.ino`.
+- Lo sketch non dichiara i prototipi di `mostraOLED()` e `attivaRele()`: li
+  genera la compilazione degli sketch `.ino`.
+
+Codice del Capitolo 8.

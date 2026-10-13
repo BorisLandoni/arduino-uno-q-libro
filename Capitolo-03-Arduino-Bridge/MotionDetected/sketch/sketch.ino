@@ -10,7 +10,7 @@ void setup() {
 void loop() {
   if (digitalRead(PIR_PIN) == HIGH) {
     Bridge.notify("motion_detected", (int)millis());
-    delay(500); // debounce
+    delay(500); // al massimo due notifiche al secondo
   }
   delay(10);
 }

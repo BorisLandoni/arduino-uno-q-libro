@@ -11,8 +11,12 @@ arriva il messaggio. (Pattern ripreso in modo approfondito nel Capitolo 7.)
 
 - **MCU** (`sketch/sketch.ino`): `Bridge.begin()` + `pinMode(PIR_PIN, INPUT)`
   (`PIR_PIN` = `D2`); nel `loop()`, se `digitalRead(PIR_PIN) == HIGH`, chiama
-  `Bridge.notify("motion_detected", (int)millis())` e applica un debounce di
-  500 ms; tra una lettura e l'altra attende 10 ms.
+  `Bridge.notify("motion_detected", (int)millis())` e attende 500 ms; tra una
+  lettura e l'altra attende 10 ms. Finché l'uscita del PIR resta alta arriva
+  quindi una notifica ogni mezzo secondo circa: un solo passaggio ne produce
+  diverse, tante quanto dura l'impulso del sensore (lo regola il trimmer del
+  tempo del PIR). Nel Capitolo 7 l'interrupt sul fronte di salita e una pausa
+  minima di 5 s trasformano gli impulsi in una sola notifica per rilevamento.
 - **Linux** (`python/main.py`): `Bridge.provide('motion_detected', motion_detected)`;
   la funzione stampa l'orario locale e il timestamp ricevuto. `App.run()` in coda.
 

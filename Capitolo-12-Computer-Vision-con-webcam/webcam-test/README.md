@@ -14,8 +14,8 @@ Gli sketch e gli script di questo capitolo sono app App Lab pronte da importare
 2. Imposta la risoluzione a 1280x720 (720p) e attende 1 secondo che il sensore
    si stabilizzi.
 3. Cattura un frame in formato BGR e lo salva come
-   `test_webcam.jpg` nella cartella dell'app (sulla scheda:
-   `~/ArduinoApps/webcam-test/test_webcam.jpg`).
+   `test_webcam.jpg` nella cartella `python` dell'app (sulla scheda:
+   `~/ArduinoApps/webcam-test/python/test_webcam.jpg`).
 4. Stampa nel tab Python della Console risoluzione, numero di canali e percorso
    del file. Se la lettura fallisce stampa
    `ERRORE: impossibile leggere dalla webcam`.
@@ -70,11 +70,11 @@ Nessuno: questa app non usa l'MCU. La cartella `sketch/` non e' inclusa.
 1. In Arduino App Lab importare questa cartella (anche via zip) come nuova App.
 2. Avviare l'App con Run. Nel tab Python della Console compare "Frame acquisito
    con successo!" con la risoluzione effettiva.
-3. Aprire `~/ArduinoApps/webcam-test/test_webcam.jpg` dal desktop Debian oppure
+3. Aprire `~/ArduinoApps/webcam-test/python/test_webcam.jpg` dal desktop Debian oppure
    copiarlo sul PC con SCP:
 
 ```bash
-scp arduino@<nome-scheda>.local:ArduinoApps/webcam-test/test_webcam.jpg .
+scp arduino@<nome-scheda>.local:ArduinoApps/webcam-test/python/test_webcam.jpg .
 ```
 
 ## Note

@@ -3,10 +3,10 @@
 # al driver freedreno), NON solo via pip: le ruote pip di PyOpenGL/PyOpenCL non
 # includono il layer OpenGL ES/OpenCL della scheda. Vedi README per i comandi apt.
 #
-#   sudo apt install -y python3-pyopengl python3-pyopengl-accelerate \
-#       python3-numpy libgles2-mesa-dev libgl1-mesa-dri python3-pyopencl \
+#   sudo apt install -y python3-opengl python3-pyglfw python3-numpy \
+#       libgles2-mesa-dev libgl1-mesa-dri python3-pyopencl \
 #       libglfw3 libglfw3-dev
-#   pip3 install glfw --break-system-packages
+#   (python3-pyglfw e' il binding GLFW: si importa con "import glfw")
 #
 # Elenco qui i moduli importati dagli script, per completezza dell'App Lab.
 PyOpenGL

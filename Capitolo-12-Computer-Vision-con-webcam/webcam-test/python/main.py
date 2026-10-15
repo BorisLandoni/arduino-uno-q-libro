@@ -20,11 +20,11 @@ time.sleep(1)
 
 ret, frame = cap.read()
 if ret:
-    # Salviamo nella cartella dell'app (sulla scheda:
-    # ~/ArduinoApps/webcam-test/test_webcam.jpg): /home/arduino scritto
+    # Salviamo accanto allo script (sulla scheda:
+    # ~/ArduinoApps/webcam-test/python/test_webcam.jpg): /home/arduino scritto
     # dall'app resterebbe chiuso dentro il container
-    percorso = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "test_webcam.jpg")
-    percorso = os.path.normpath(percorso)
+    cartella = os.path.dirname(os.path.abspath(__file__))
+    percorso = os.path.join(cartella, "test_webcam.jpg")
     cv2.imwrite(percorso, frame)
     print("Frame acquisito con successo!")
     print(f"Risoluzione: {frame.shape[1]}x{frame.shape[0]} px")

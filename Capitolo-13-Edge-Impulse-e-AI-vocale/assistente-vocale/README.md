@@ -19,6 +19,14 @@ la wake word "hey arduino" e non puo' classificare "accendi"/"spegni": per
 quello vedere l'app `hey-arduino`. Qui il file modello si chiama
 **`assistente_v1.eim`** per distinguerlo dal built-in.
 
+Nella cartella `python` c'e' gia' un `assistente_v1.eim` di esempio, con le
+classi `accendi`, `spegni`, `noise` e `unknown` (parole e suoni che non sono
+comandi). E' stato addestrato con la voce dell'autore e meno di un minuto di
+registrazioni per classe: serve per provare subito l'App, ma ogni tanto non
+sente una parola o scatta da solo. Con la propria voce, il proprio ambiente e
+qualche minuto di registrazioni per classe il riconoscimento migliora molto:
+conviene addestrare un modello nuovo e sostituire il file.
+
 ### Addestramento e deploy (sintesi)
 
 1. Su [edgeimpulse.com](https://edgeimpulse.com) creare un progetto e caricare
@@ -45,10 +53,13 @@ quello vedere l'app `hey-arduino`. Qui il file modello si chiama
 ## Cosa fa
 
 1. `main.py` (Linux) avvia un thread daemon con l'`AudioImpulseRunner` che legge
-   dal microfono (`device_id=1`) e, su una finestra scorrevole di 1000 ms che
+   dal microfono (`device_id=0`) e, su una finestra scorrevole di 1000 ms che
    avanza di 250 ms (un quarto della finestra), ripete l'inferenza a ogni passo.
+   Sull'Arduino UNO Q ogni inferenza richiede circa 12 ms (11 ms di MFCC e
+   meno di 1 ms di rete neurale, misurati con il modello di esempio).
 2. Quando la classe con confidenza massima raggiunge la **soglia 0.75** e non e'
-   `noise`, e se e' passato il **cooldown** (2 s):
+   `noise` o `unknown` (che non sono comandi e non devono far partire il
+   cooldown), e se e' passato il **cooldown** (2 s):
    - `accendi` (o `hey_arduino`) -> `Bridge.call("rele_accendi", label)`;
    - `spegni` -> `Bridge.call("rele_spegni", label)`.
 
@@ -77,9 +88,11 @@ python3 kws_base.py
 - Modulo rele' su **D8** (PB4), logica **attiva-alta** (`HIGH` = rele' attivo)
 - Display **OLED SSD1306** 128x64 su I2C **0x3C** (SDA=D20, SCL=D21)
 
-Il microfono UAC della webcam viene gestito automaticamente da ALSA. La card 0
-e' l'audio integrato della scheda (`ArduinoImolaHPH`), quindi la webcam compare
-come `card 1, device 0` (verificare con `arecord -l`).
+Il microfono UAC della webcam viene gestito automaticamente da ALSA. Con la
+webcam collegata all'hub prima di accendere la scheda, la webcam compare come
+`card 0, device 0` e l'audio integrato della scheda (`ArduinoImolaHPH`) come
+card 1. Se la webcam si collega a scheda accesa i numeri possono cambiare:
+verificare sempre con `arecord -l`.
 
 ## Preparazione del sistema
 
@@ -91,19 +104,25 @@ SBC, il terminale del desktop):
 ```bash
 sudo apt-get update
 sudo apt-get install -y python3-pip python3-pyaudio portaudio19-dev libsndfile1
-pip3 install edge_impulse_linux --break-system-packages
+pip3 install edge_impulse_linux numpy six opencv-python-headless --break-system-packages
 ```
+
+Durante `apt-get install` puo' comparire la finestra "Daemons using outdated
+libraries" (needrestart): confermare con Invio. `numpy`, `six` e
+`opencv-python-headless` vanno installati insieme a `edge_impulse_linux`
+perche' il pacchetto non li dichiara come dipendenze, ma li importa all'avvio
+(anche per l'audio).
 
 ### Verifica del microfono e dell'indice audio
 
 ```bash
 arecord -l
-arecord -D hw:1,0 -f S16_LE -r 16000 -c 1 -d 3 test.wav
+arecord -D hw:0,0 -f S16_LE -r 16000 -c 1 -d 3 test.wav
 ```
 
-L'indice PortAudio usato da `main.py` e `kws_base.py` (`device_id=1`) puo' NON
+L'indice PortAudio usato da `main.py` e `kws_base.py` (`device_id=0`) puo' NON
 coincidere con la card ALSA. Elencare i dispositivi PortAudio e,
-se il microfono ha un altro indice, cambiare `device_id=1` nei due file:
+se il microfono ha un altro indice, cambiare `device_id=0` nei due file:
 
 ```bash
 python3 -c "import pyaudio; p=pyaudio.PyAudio(); [print(i, p.get_device_info_by_index(i)['name']) for i in range(p.get_device_count())]"
@@ -172,7 +191,7 @@ funzione MCU e ne riceve l'eventuale valore di ritorno.
 | Parametro               | Valore                          | Note                              |
 |-------------------------|---------------------------------|-----------------------------------|
 | Modello keyword         | `assistente_v1.eim`             | Custom (Edge Impulse)             |
-| Parole attive           | "accendi", "spegni" (+ "hey arduino") | 2-3 classi + noise          |
+| Parole attive           | "accendi", "spegni" (+ "hey arduino") | 2-3 classi + noise e unknown |
 | Frequenza campionamento | 16000 Hz (16 kHz)               | Standard per speech               |
 | Finestra analisi        | 1000 ms, passo 250 ms           | Sliding window (DSP)              |
 | Feature extraction      | MFCC (13 coefficienti)          | Mel-Frequency Cepstral Coeff.     |

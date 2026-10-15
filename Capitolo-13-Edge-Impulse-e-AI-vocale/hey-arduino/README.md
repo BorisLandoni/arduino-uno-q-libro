@@ -3,7 +3,7 @@
 Capitolo 13 - Arduino UNO Q. Wake word detection con il **Brick
 `keyword_spotting`** di App Lab: il modello Edge Impulse **pre-addestrato**
 `hey_arduino_v1.eim` riconosce la wake word "hey arduino" dal microfono della
-webcam USB del bundle e, a ogni rilevamento, fa lampeggiare il **LED RGB
+webcam USB e, a ogni rilevamento, fa lampeggiare il **LED RGB
 verde** della scheda via Bridge.
 
 Gli sketch e gli script di questo capitolo sono app App Lab pronte da importare
@@ -43,7 +43,7 @@ dell'esempio ufficiale. Il Brick va dichiarato in `app.yaml` come
 
 - Arduino UNO Q
 - Hub USB-C del bundle
-- Webcam USB 1080p del bundle (standard UVC, microfono UAC integrato)
+- Webcam USB standard UVC con microfono integrato (UAC; non fa parte del kit)
 
 Nessun cablaggio esterno: il feedback usa il **LED RGB 3 integrato** (canale
 verde `LED3_G`, active-low). La webcam si collega a una porta USB-A dell'hub; il

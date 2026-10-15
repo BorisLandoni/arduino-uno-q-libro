@@ -2,6 +2,12 @@
 import pyopencl as cl
 import numpy as np
 import sqlite3, os
+import time
+from datetime import datetime, timedelta
+
+# ora italiana (la scheda usa il fuso UTC)
+os.environ["TZ"] = "Europe/Rome"
+time.tzset()
 
 DB_PATH = os.path.expanduser('~/ArduinoApps/iotambientale/ambiente.db')
 
@@ -39,12 +45,14 @@ __kernel void analizza(
 def leggi_dati(ore=24):
     conn = sqlite3.connect(DB_PATH)
     cur = conn.cursor()
+    # stesso formato dei timestamp salvati da IotAmbientale (isoformat)
+    limite = (datetime.now() - timedelta(hours=ore)).isoformat()
     cur.execute("""
         SELECT temp, umidita, pressione
         FROM misurazioni
-        WHERE timestamp > datetime('now', ?)
+        WHERE timestamp > ?
         ORDER BY timestamp
-    """, (f'-{ore} hours',))
+    """, (limite,))
     righe = cur.fetchall()
     conn.close()
     if not righe:

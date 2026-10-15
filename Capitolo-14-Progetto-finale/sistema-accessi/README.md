@@ -1,7 +1,7 @@
 # Sistema di accesso integrato (progetto finale)
 
 Capitolo 14 - Arduino UNO Q. E' il progetto conclusivo del libro: mette insieme
-la webcam del bundle e i componenti del kit (tranne il joystick del Cap. 3) in
+una webcam USB e i componenti del kit (tranne il joystick del Cap. 3) in
 un unico sistema di controllo accessi.
 
 Una persona si avvicina, il PIR rileva il movimento e Linux controlla se il
@@ -58,7 +58,7 @@ Il loop dell'MCU ha solo una pausa di 100 ms; le attese di 2-3 s stanno dentro
 | Rele 2846-RELAY1CH  | **D8** (PB4), pin S                         | attivo alto: `HIGH` = porta aperta     |
 | PIR                 | **D2** (PB3)                                | interrupt RISING, debounce 5 s         |
 | RFID RC522 (SPI)    | SS=**D10**, RST=**D9**, MOSI=D11, MISO=D12, SCK=D13 | alimentazione **3,3 V**        |
-| Webcam USB 1080p    | hub USB-C (di solito `/dev/video2`)         | la usa il Brick; **senza webcam l'App non parte** |
+| Webcam USB (UVC)    | hub USB-C (`/dev/video0` se collegata prima dell'accensione) | la usa il Brick; **senza webcam l'App non parte** |
 
 Fail-safe: il `setup()` porta subito D8 a `LOW`, quindi all'avvio e dopo ogni
 reset dell'MCU la porta resta chiusa.
@@ -170,8 +170,8 @@ Non serve riavviare: SQLite viene interrogato a ogni accesso.
 6. La visione e' affidata al **Brick Video Object Detection**
    (`arduino:video_object_detection` in `app.yaml`): il modello YoloX-Nano
    (80 classi COCO) e' fornito da App Lab, quindi non ci sono modelli da
-   scaricare. Il Brick usa da solo la prima webcam USB (esclude il codec Venus
-   di `/dev/video0` e `/dev/video1`) e analizza le immagini di continuo;
+   scaricare. Il Brick usa da solo la prima webcam USB (esclude i nodi del codec
+   video Venus) e analizza le immagini di continuo;
    `persona_presente()` restituisce True se negli ultimi 5 s ha visto una
    persona con confidenza almeno del 50% (`SOGLIA_PERSONA`,
    `FINESTRA_PERSONA` in `main.py`). **Senza webcam collegata App Lab non

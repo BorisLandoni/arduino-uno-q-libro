@@ -1,7 +1,7 @@
 # Object detection con il Brick Video Object Detection
 
-Capitolo 12 - Arduino UNO Q. Riconosce gli oggetti nel flusso della webcam USB
-del bundle con il **Brick `video_object_detection`** di App Lab e stampa nel tab
+Capitolo 12 - Arduino UNO Q. Riconosce gli oggetti nel flusso di una webcam USB
+con il **Brick `video_object_detection`** di App Lab e stampa nel tab
 **Python** della Console etichetta, confidenza e riquadro di ogni rilevamento.
 
 Gli sketch e gli script di questo capitolo sono app App Lab pronte da importare
@@ -27,7 +27,7 @@ fornisce `arduino.app_bricks.video_objectdetection`.
 
 - Arduino UNO Q
 - Hub USB-C del bundle
-- Webcam USB 1080p del bundle
+- Webcam USB standard UVC (non fa parte del kit)
 
 Senza webcam App Lab non avvia l'app: `No Camera Device Found`.
 
@@ -35,13 +35,16 @@ Senza webcam App Lab non avvia l'app: `No Camera Device Found`.
 
 ```python
 from arduino.app_peripherals.camera import Camera
-webcam = Camera("usb:/dev/video2", resolution=(640, 480), fps=10)
+webcam = Camera("usb:/dev/video0", resolution=(640, 480), fps=10)
 rilevatore = VideoObjectDetection(camera=webcam, confidence=0.5)
 ```
 
-Sulla scheda `/dev/video0` e `/dev/video1` sono il decoder e l'encoder video
-Venus: senza il parametro `camera` il Brick li salta e sceglie da solo la prima
-webcam USB.
+Il decoder e l'encoder video Venus della scheda hanno anch'essi dei nodi
+`/dev/videoN`: `video2` e `video3` se la webcam e' collegata prima
+dell'accensione (la webcam e' allora `video0`), `video0` e `video1` se la
+webcam si collega dopo. Senza il parametro `camera` il Brick li salta e sceglie
+da solo la prima webcam USB; il nodo giusto si trova con
+`v4l2-ctl --list-devices`.
 
 ## Esempi ufficiali di riferimento
 

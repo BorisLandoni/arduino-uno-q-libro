@@ -1,6 +1,6 @@
 """
 Cap. 12 - Arduino UNO Q - Face detection con Haar Cascade.
-Rileva volti frontali dalla webcam USB del bundle con i classificatori Haar
+Rileva volti frontali da una webcam USB con i classificatori Haar
 inclusi in OpenCV e notifica l'MCU via Bridge a ogni cambio di presenza.
 L'MCU accende il LED RGB (verde) quando c'e' almeno un volto nel campo visivo.
 """

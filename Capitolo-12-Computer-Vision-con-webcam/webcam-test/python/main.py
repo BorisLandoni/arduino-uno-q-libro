@@ -1,7 +1,7 @@
 """
 Cap. 12 - Arduino UNO Q - Computer Vision con webcam.
-Test di acquisizione: cattura un singolo frame dalla webcam USB 1080p del
-bundle (/dev/video0) e lo salva su disco. App solo Python, senza MCU/Bridge:
+Test di acquisizione: cattura un singolo frame dalla webcam USB
+(/dev/video0) e lo salva su disco. App solo Python, senza MCU/Bridge:
 serve a collaudare la webcam UVC prima di passare alla face/object detection.
 """
 import os

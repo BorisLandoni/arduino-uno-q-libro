@@ -2,6 +2,11 @@ import sqlite3
 from datetime import datetime
 from arduino.app_utils import App, Bridge
 import os
+import time
+
+# ora italiana (la scheda usa il fuso UTC)
+os.environ["TZ"] = "Europe/Rome"
+time.tzset()
 
 # accessi.db nella cartella dell'App, accanto ad app.yaml
 DB_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "accessi.db")

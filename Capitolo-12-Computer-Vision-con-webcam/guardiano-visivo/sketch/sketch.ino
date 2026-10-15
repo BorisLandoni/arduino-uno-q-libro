@@ -37,9 +37,9 @@ void aggiornaOled() {
   oled.setFont(u8g2_font_6x10_tf);
   oled.drawStr(0, 8, "GUARDIANO VISIVO");
   oled.drawLine(0, 10, 127, 10);
-  oled.setCursor(0, 22); oled.print("Rilev: "); oled.print(ultimoOggetto);
-  oled.setCursor(0, 32); oled.print("Conf: ");  oled.print(ultimaConf); oled.print("%");
-  oled.setCursor(0, 42); oled.print("Tot: ");   oled.print(contatore);  oled.print(" eventi");
+  oled.setCursor(0, 26); oled.print("Rilev: "); oled.print(ultimoOggetto);
+  oled.setCursor(0, 40); oled.print("Conf: ");  oled.print(ultimaConf); oled.print("%");
+  oled.setCursor(0, 54); oled.print("Tot: ");   oled.print(contatore);  oled.print(" eventi");
   oled.sendBuffer();
 }
 
@@ -64,7 +64,7 @@ void setup() {
   oled.clearBuffer();
   oled.setFont(u8g2_font_6x10_tf);
   oled.drawStr(0, 8, "GUARDIANO VISIVO");
-  oled.drawStr(0, 22, "In attesa...");
+  oled.drawStr(0, 26, "In attesa...");
   oled.sendBuffer();
   Bridge.begin();
   Bridge.provide_safe("presenza_rilevata", presenza_rilevata);

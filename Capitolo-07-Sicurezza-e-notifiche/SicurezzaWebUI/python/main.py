@@ -23,6 +23,11 @@ import os
 from flask import (
     Flask, jsonify, redirect, render_template_string
 )
+import time
+
+# ora italiana (la scheda usa il fuso UTC)
+os.environ["TZ"] = "Europe/Rome"
+time.tzset()
 
 # ── Configurazione ──────────────────────────────────────────
 MQTT_BROKER = "msgpack-rpc-router"

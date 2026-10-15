@@ -11,7 +11,7 @@ def main():
         labels = model_info["model_parameters"]["labels"]
         print(f"Modello caricato. Classi: {labels}")
         print("In ascolto... (Ctrl+C per uscire)")
-        for res, audio in runner.classifier(device_id=0):   # indice PortAudio del microfono (README)
+        for res, audio in runner.classifier(device_id=0):
             if "classification" in res["result"]:
                 pred = res["result"]["classification"]
                 # Trova la classe con confidenza massima

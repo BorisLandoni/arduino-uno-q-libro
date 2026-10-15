@@ -2,6 +2,10 @@ from arduino.app_utils import App, Bridge
 import sqlite3, threading, os, time
 from flask import Flask, jsonify, render_template
 
+# ora italiana (la scheda usa il fuso UTC)
+os.environ["TZ"] = "Europe/Rome"
+time.tzset()
+
 DB_PATH = os.path.join(os.getcwd(), 'accessi.db')
 app_flask = Flask(__name__)
 

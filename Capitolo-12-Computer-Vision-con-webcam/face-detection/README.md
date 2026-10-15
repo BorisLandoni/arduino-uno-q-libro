@@ -1,6 +1,6 @@
 # Face detection con Haar Cascade
 
-Capitolo 12 - Arduino UNO Q. Rileva volti frontali dalla webcam USB del bundle
+Capitolo 12 - Arduino UNO Q. Rileva volti frontali da una webcam USB
 con i classificatori Haar Cascade **inclusi in OpenCV** (nessun download) e,
 a ogni cambio di presenza, notifica l'MCU via Bridge. L'MCU accende il LED RGB
 verde della scheda quando c'e' almeno un volto nel campo visivo.
@@ -35,11 +35,13 @@ Python si usa `Bridge.notify` (fire-and-forget) e non `Bridge.call`.
 
 - Arduino UNO Q
 - Hub USB-C del bundle
-- Webcam USB 1080p del bundle (standard UVC)
+- Webcam USB standard UVC (non fa parte del kit)
 
 Nessun cablaggio esterno: il feedback usa il LED RGB 3 integrato (canale verde
-`LED3_G`, pin `PH11`, active-low). La webcam si collega a una porta USB-A
-dell'hub. Lo script apre l'indice 0 (`/dev/video0`): se
+`LED3_G`, pin `PH11`, active-low).
+La webcam si collega a una porta USB-A dell'hub prima di accendere la scheda:
+cosi' diventa `/dev/video0`. Se si collega a scheda accesa, i primi nodi sono
+gia' del codec video Venus e la webcam diventa `/dev/video2`. Lo script apre l'indice 0 (`/dev/video0`): se
 `v4l2-ctl --list-devices` mostra la webcam su un altro nodo, cambiare l'indice
 in `cv2.VideoCapture()`.
 

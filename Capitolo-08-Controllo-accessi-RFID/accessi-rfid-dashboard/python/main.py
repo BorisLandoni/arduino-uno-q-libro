@@ -3,6 +3,11 @@ import os
 from datetime import datetime
 from flask import Flask, jsonify, request, render_template_string
 from arduino.app_utils import App, Bridge
+import time
+
+# ora italiana (la scheda usa il fuso UTC)
+os.environ["TZ"] = "Europe/Rome"
+time.tzset()
 
 # accessi.db nella cartella dell'App, accanto ad app.yaml
 DB_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "accessi.db")

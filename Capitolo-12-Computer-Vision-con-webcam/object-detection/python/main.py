@@ -14,7 +14,7 @@ SOGLIA = 0.5  # confidenza minima, da 0.0 a 1.0
 # Senza il parametro camera il Brick usa la prima webcam USB collegata.
 # Per sceglierne una precisa:
 #   from arduino.app_peripherals.camera import Camera
-#   webcam = Camera("usb:/dev/video2", resolution=(640, 480), fps=10)
+#   webcam = Camera("usb:/dev/video0", resolution=(640, 480), fps=10)
 #   rilevatore = VideoObjectDetection(camera=webcam, confidence=SOGLIA)
 rilevatore = VideoObjectDetection(confidence=SOGLIA, debounce_sec=1.0)
 

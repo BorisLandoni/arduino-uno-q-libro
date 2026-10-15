@@ -1,6 +1,11 @@
 from arduino.app_utils import App, Bridge
 from flask import Flask, jsonify
 import math, threading, time
+import os
+
+# ora italiana (la scheda usa il fuso UTC)
+os.environ["TZ"] = "Europe/Rome"
+time.tzset()
 
 SOGLIA_ON  = 28.0   # gradi C: sopra -> rele ON (es. attiva ventilatore)
 SOGLIA_OFF = 24.0   # gradi C: sotto -> rele OFF (isteresi 4 gradi C)

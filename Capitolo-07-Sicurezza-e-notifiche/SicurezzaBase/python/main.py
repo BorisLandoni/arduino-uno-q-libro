@@ -18,6 +18,11 @@ import sqlite3
 from email.mime.text import MIMEText
 from datetime import datetime
 import os
+import time
+
+# ora italiana (la scheda usa il fuso UTC)
+os.environ["TZ"] = "Europe/Rome"
+time.tzset()
 
 # ── Configurazione ──────────────────────────────────────────
 MQTT_BROKER = "msgpack-rpc-router"

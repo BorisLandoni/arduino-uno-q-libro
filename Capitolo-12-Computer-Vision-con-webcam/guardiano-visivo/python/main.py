@@ -9,6 +9,11 @@ il rele' su D8 per 3 secondi e aggiorna il display OLED.
 import time
 from arduino.app_utils import App, Bridge
 from arduino.app_bricks.video_objectdetection import VideoObjectDetection
+import os
+
+# ora italiana (la scheda usa il fuso UTC)
+os.environ["TZ"] = "Europe/Rome"
+time.tzset()
 
 SOGLIA = 0.5             # confidenza minima (50%)
 INTERVALLO_ALLARME = 8   # secondi minimi tra due allarmi

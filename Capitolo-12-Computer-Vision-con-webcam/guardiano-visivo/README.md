@@ -28,7 +28,7 @@ Gli sketch e gli script di questo capitolo sono app App Lab pronte da importare
 
 ## Componenti e cablaggio
 
-- Arduino UNO Q, hub USB-C e webcam USB del bundle
+- Arduino UNO Q, hub USB-C del kit e una webcam USB (non fa parte del kit)
 - Modulo rele' attivo alto (2846-RELAY1CH): S su D8, VCC 5 V, GND
 - Display OLED SSD1306 128×64 I2C (0x3C): SDA su D20, SCL su D21, 3,3 V, GND
 

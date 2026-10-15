@@ -14,13 +14,13 @@ def loop_ascolto():
     with AudioImpulseRunner(MODELLO) as runner:
         runner.init()
         print("Edge Impulse pronto — in ascolto...")
-        for res, _ in runner.classifier(device_id=0):   # indice PortAudio del microfono (README)
+        for res, _ in runner.classifier(device_id=0):
             if "classification" not in res["result"]:
                 continue
             pred = res["result"]["classification"]
             label = max(pred, key=pred.get)
             conf = pred[label]
-            if conf < SOGLIA or label in ("noise", "unknown"):   # non sono comandi
+            if conf < SOGLIA or label in ("noise", "unknown"):
                 continue
             ora = time.time()
             if ora - ultimo_cmd < COOLDOWN:

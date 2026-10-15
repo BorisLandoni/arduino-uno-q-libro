@@ -1,7 +1,7 @@
 # Test webcam - acquisizione frame
 
 Capitolo 12 - Arduino UNO Q. Prima app del capitolo: verifica che la webcam
-USB del bundle funzioni catturando un singolo frame e salvandolo su disco.
+USB funzioni catturando un singolo frame e salvandolo su disco.
 E' una app **solo Python** (nessuno sketch MCU, nessun Bridge): serve a
 collaudare la webcam UVC prima di passare a face detection e object detection.
 
@@ -24,14 +24,16 @@ Gli sketch e gli script di questo capitolo sono app App Lab pronte da importare
 
 - Arduino UNO Q
 - Hub USB-C del bundle
-- Webcam USB 1080p del bundle (standard UVC / USB Video Class)
+- Webcam USB standard UVC / USB Video Class (non fa parte del kit)
 
-Nessun cablaggio elettronico: la webcam si collega a una porta USB-A dell'hub e
-Linux la riconosce come dispositivo V4L2 senza driver aggiuntivi, con un nodo
-`/dev/videoN`. Lo script apre l'indice 0 (`/dev/video0`): se
+Nessun cablaggio elettronico: Linux riconosce la webcam come dispositivo V4L2
+senza driver aggiuntivi, con un nodo `/dev/videoN`.
+La webcam si collega a una porta USB-A dell'hub prima di accendere la scheda:
+cosi' diventa `/dev/video0`. Se si collega a scheda accesa, i primi nodi sono
+gia' del codec video Venus e la webcam diventa `/dev/video2`. Lo script apre l'indice 0 (`/dev/video0`): se
 `v4l2-ctl --list-devices` mostra la webcam su un altro nodo, cambiare l'indice
-in `cv2.VideoCapture()`. La webcam del bundle offre fino a 1920x1080 a 30 fps
-(Full HD) e 1280x720 a 60 fps; qui usiamo 720p.
+in `cv2.VideoCapture()`. Molte webcam USB arrivano a 1920x1080
+(Full HD); qui usiamo 1280x720.
 
 ## Verifica preliminare della webcam
 

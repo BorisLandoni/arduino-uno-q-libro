@@ -1,7 +1,7 @@
 # Assistente vocale (Edge Impulse + Bridge)
 
 Capitolo 13 - Arduino UNO Q. Assistente vocale locale con **keyword spotting**:
-il microfono della webcam USB del bundle cattura l'audio, un modello Edge
+il microfono della webcam USB cattura l'audio, un modello Edge
 Impulse **personalizzato** riconosce le parole "accendi"/"spegni" e, via Bridge,
 l'MCU attiva un **rele' su D8** (attivo alto) e aggiorna un **OLED SSD1306**.
 Tutto in locale: nessun cloud, nessuna latenza di rete, nessun dato audio che
@@ -84,7 +84,7 @@ python3 kws_base.py
 ## Componenti e cablaggio
 
 - Arduino UNO Q
-- Hub USB-C del bundle + webcam USB 1080p (UVC, microfono UAC integrato)
+- Hub USB-C del bundle + webcam USB (UVC, microfono UAC integrato; non fa parte del kit)
 - Modulo rele' su **D8** (PB4), logica **attiva-alta** (`HIGH` = rele' attivo)
 - Display **OLED SSD1306** 128x64 su I2C **0x3C** (SDA=D20, SCL=D21)
 

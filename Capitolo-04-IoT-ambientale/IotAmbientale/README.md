@@ -9,7 +9,10 @@ sulla porta 5000. Nessun cloud, nessuna dipendenza da internet.
 
 Il capitolo costruisce lo script Python in due passi: una versione base
 (Bridge + SQLite) e la versione finale espansa con la dashboard Flask. In questa
-app è inclusa la versione **finale** (`python/main.py`).
+app la versione **finale** è `python/main.py`; la versione **base** (Listato 4.2)
+è in `python/main_base.py`, con in più le righe dell'ora italiana come in
+`main.py`. App Lab avvia sempre `main.py`: per provare la versione base se ne
+copia il contenuto in `main.py`.
 
 ## Architettura
 
@@ -90,4 +93,4 @@ impostare **0x77** collegando SDO a VCC (e aggiornare `bme.begin(0x77)`).
    `sqlite3 ~/ArduinoApps/iotambientale/ambiente.db "SELECT * FROM misurazioni ORDER BY id DESC LIMIT 10;"`
    (la CLI `sqlite3` non e' preinstallata sulla scheda: `sudo apt install sqlite3`).
 
-Codice del Capitolo 4 (Listato 4.1 per lo sketch, Listato 4.3 per `main.py`).
+Codice del Capitolo 4 (Listato 4.1 per lo sketch, Listato 4.2 per `main_base.py`, Listato 4.3 per `main.py`).

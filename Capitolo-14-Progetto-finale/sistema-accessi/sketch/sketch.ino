@@ -139,8 +139,8 @@ void mostraOled(String r1, String r2) {
   oled.clearBuffer();
   oled.setFont(u8g2_font_10x20_tf);   // caratteri di 10x20 pixel
   // setCursor(x, y): y = linea di base del testo
-  oled.setCursor(0, 24); oled.print(r1.substring(0, 10));
-  oled.setCursor(0, 54); oled.print(r2.substring(0, 10));
+  oled.setCursor(0, 34); oled.print(r1.substring(0, 10));
+  oled.setCursor(0, 59); oled.print(r2.substring(0, 10));
   oled.sendBuffer();
 }
 

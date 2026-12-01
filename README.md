@@ -1,7 +1,7 @@
 # Arduino UNO Q — codici del libro
 
 Codici di esempio (sketch Arduino per l'MCU + script Python per Linux) del libro
-**_Arduino UNO Q – programma, sperimenta, crea_** (Boris Landoni, Futura Group).
+**_Arduino UNO Q_** (Boris Landoni, Futura Group).
 
 Ogni esempio e' un'**app Arduino App Lab** pronta all'uso: cartella con `app.yaml`,
 `python/` (codice Linux) e, quando serve, `sketch/` (codice MCU), piu' un file `.zip`
